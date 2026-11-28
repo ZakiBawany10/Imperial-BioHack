@@ -52,6 +52,15 @@ EXPECTED_ANCHORS_S2 = 45
 # RNA channels are unchanged.
 DISSOCIATION_IEG = ["FOS", "FOSB", "JUN", "JUNB", "JUND", "EGR1", "ATF3", "IER2", "IER3", "DUSP1",
                     "ZFP36", "NR4A1", "HSPA1A", "HSPA1B"]
+# Z15 item 7: the knockout needs the gene in >= 20 of the 200 target cells. Below that the model
+# cannot test it, which is not evidence of no effect. Modes for such rows:
+#   zero        score 0, like any other channel (decision 7, Sub 1 behaviour)
+#   untestable  rows with n_cells < KO_MIN_CELLS leave the weighted sum and the gene's other
+#               weights are rescaled to 1.0; rows never sent to the model still score 0
+#   all         as untestable, and rows never sent to the model are treated the same way
+# A tested gene with no effect keeps its 0 in every mode. Dissociation genes count as tested.
+KO_MIN_CELLS = 20
+KO_MISSING_MODES = ("zero", "untestable", "all")
 # Z13 confidence tiers (thresholds picked by AP@100 sweep over proxy lists, src/drugability_eval.py):
 #   1 clinical precedence (IBD phase >= 3) AND (atlas RNA signal OR genetic support)
 #   2 strong genetics AND atlas RNA signal
@@ -98,7 +107,7 @@ def add_cell_channel(df: pd.DataFrame, path: Path, col: str, extra: list[str] = 
 
 
 def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
-                  anchors: bool = False, drug: bool = False) -> pd.DataFrame:
+                  anchors: bool = False, drug: bool = False, ko_missing: str = "zero") -> pd.DataFrame:
     """One row per surviving gene, best first, with the winning cell type.
 
     drug=True (Sub 2): drug_multiplier x direction_factor replaces tract_multiplier, and
@@ -124,7 +133,11 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
           f"{n1 - df.ensembl_id.nunique():,} not tractable, {df.ensembl_id.nunique():,} ranked")
 
     if "score_perturbation" in weights:
-        df = add_cell_channel(df, PERTURBATION, "score_perturbation")
+        df = add_cell_channel(df, PERTURBATION, "score_perturbation", extra=["n_cells"])
+        df["ko_status"] = np.select([df.n_cells >= KO_MIN_CELLS, df.n_cells.notna()],
+                                    ["tested", "untestable"], "not_sent")
+        df = df.rename(columns={"n_cells": "ko_n_cells"})
+        print("[score_perturbation] gene x cell-type rows:", df.ko_status.value_counts().to_dict())
         ieg = df.symbol.isin(DISSOCIATION_IEG) & (df.score_perturbation > 0)
         print(f"[score_perturbation] zeroed for {int(ieg.sum())} dissociation-stress gene x cell-type "
               f"rows: {sorted(df.loc[ieg, 'symbol'].unique())}")
@@ -149,6 +162,15 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
         print(f"neutral {NEUTRAL} on RNA channels for {int(low.sum()):,} gene x cell-type rows")
 
     weighted = sum(df[col] * w for col, w in weights.items())
+    assert ko_missing in KO_MISSING_MODES, ko_missing
+    if ko_missing != "zero" and "score_perturbation" in weights:
+        out = {"untestable": ["untestable"], "all": ["untestable", "not_sent"]}[ko_missing]
+        excl = df.ko_status.isin(out)
+        assert (df.loc[excl, "score_perturbation"] == 0).all(), "excluded knockout rows carry a score"
+        w_ko = weights["score_perturbation"]
+        weighted = np.where(excl, weighted / (sum(weights.values()) - w_ko) * sum(weights.values()), weighted)
+        print(f"[score_perturbation] ko_missing={ko_missing}: {int(excl.sum()):,} rows out of the sum, "
+              f"other weights rescaled")
     df["soft_downweighted"] = df.ensembl_id.isin(soft).astype(int)
     df["final_score"] = (weighted * df.multiplier
                          * np.where(df.soft_downweighted == 1, SOFT_FACTOR, 1.0))
@@ -232,6 +254,8 @@ def main() -> None:
     ap.add_argument("--name", help="S2 only: build name for the outputs (default S2), e.g. S2e_circuit")
     ap.add_argument("--perturbation", type=Path, help=f"S2 only: knockout file (default {PERTURBATION})")
     ap.add_argument("--circuit", help=f"S2 only: circuit file (default {CIRCUIT}); 'none' = absent")
+    ap.add_argument("--ko-missing", choices=KO_MISSING_MODES, default="zero",
+                    help="S2 only: how an untested knockout row counts (see KO_MISSING_MODES)")
     ap.add_argument("--w-circuit", type=float,
                     help="S2 only: circuit weight; the difference from 0.15 goes to (or comes from) "
                          "specificity and disease equally, so Open Targets stays at 0.50")
@@ -258,7 +282,8 @@ def main() -> None:
     print("weights:", weights)
 
     best = build_ranking(weights, neutral_missing=args.variant == "C",
-                         anchors=args.variant in ("B", "S2"), drug=s2)
+                         anchors=args.variant in ("B", "S2"), drug=s2,
+                         ko_missing=args.ko_missing if s2 else "zero")
     if s2:
         check_s2(best)
         if args.order == "tier":

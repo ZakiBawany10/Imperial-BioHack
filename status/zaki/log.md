@@ -11,3 +11,4 @@
 23:24 | S0 INSTRUCTIONS pushed (23341bb); FOS dropped via dissociation-IEG knockout rule; S2 committed | Z14 00:30 | none
 23:28 | Z14 Sub 2 shape + 07:00 checklist in INSTRUCTIONS; stale docs xlsx deleted | stop; Z15 07:00 | none
 23:41 | circuit 0.15 vs 0.10 test, merge.py --name/--perturbation/--circuit/--w-circuit, tier_eval path arg | Zaki picks circuit weight; fresh KO + rescale | none
+23:59 | fresh KO build S2f_ko427; item 7 tested + reverted; circuit 0.15 re-confirmed; rationale notes | Finn circuit rebuild | none

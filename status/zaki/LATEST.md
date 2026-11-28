@@ -1,7 +1,8 @@
 # Zaki (A, lead / data)
-Updated: 23:41
+Updated: 23:59
 
 ## FINN
+- `scores_perturbation.csv` `run` column says ko_2500 on all 5,204 rows, incl. the 204 new sub2 rows. Cosmetic; fix if you rebuild.
 - Per S0 (23:20): use `ref/pseudobulk_group_means.csv` (36 rows = 12 groups x 3 conditions, mean
   ln(CPM+1)) and `ref/pct_expressing_group.csv` (conditions pooled), pushed in d701e62. Symbols:
   `ref/ot_targets.csv`. Rebuild: `python3 src/21_export_slim.py` (needs the local parquet).
@@ -18,14 +19,18 @@ Updated: 23:41
 - Stale docs/BioHack_status_Sub2_plan.xlsx deleted (untracked; root copy is live).
 
 ## Running now / next step
-- Circuit test (old knockout file pinned, so only the circuit changes): S2e_circuit (0.15) vs S2b_dissoc =
-  6 in (CCR2 VCAM1 LTBR C3 CCL8 WNT4), 6 out (SNX20 F13A1 TNFSF13B TET2 ITGA2 IL7R). At 0.10 (0.05 to
-  spec/disease) the 5 circuit genes still enter, plus TYMP; out SNX20 HDAC7 CPEB4 CACNA1C ALAS1 IL7R. Metrics tie
-  (mean proxy hits 45.1 vs 45.3, mean AP .418 vs .418); S2b without circuit is 46.7 / .424. Recommend 0.10.
-- CXCL9 / CXCL10 / APP: none in the top 100. CXCL10 102 at 0.15 (0.001 below the cut), 126 at 0.10.
-- New merge.py options: --name, --perturbation, --circuit, --w-circuit. tier_eval.py takes a build path.
-- Builds S2b_dissoc / S2e_circuit / S2e_circuit_w10 in out/variants/, NOT committed. Not yet applied:
-  Finn's fresh 427-gene knockout (47b174a) and the Z15 item 7 untestable-gene rescale.
+- Current best build: **S2f_ko427** = fresh 427-gene knockout (47b174a) + current circuit at 0.15, ko zeros kept.
+  `python3 src/merge.py --variant S2 --name S2f_ko427`. Mean proxy hits 45.57, mean AP .424, pursued AP .554
+  (S2e_circuit on the old knockout: 45.14 / .418 / .545). vs S2e: in TLR4 PRKAA1 PDE8A TRAF3IP2 CDH13,
+  out USP25 WNT4 CPEB4 CACNA1C ALAS1. Checks OK, contract OK. Not committed (out/variants).
+- Circuit weight: on the fresh knockout **0.15 beats 0.10** (45.57/.424 vs 45.43/.422), and 0.10 brings back the
+  knockout-only F13A1 + TNFSF13B. My earlier 0.10 recommendation is withdrawn. CXCL10 110, APP 169, CXCL9 279.
+- Z15 item 7 done and **reverted** (measured worse): `--ko-missing untestable` gives mean AP .4210 vs .4238,
+  ot300 67 -> 66 (pursued AP .558 vs .554). Swaps 3 genes. `all` = identical top 100. Default stays `zero`.
+  Top 100: 29 genes untestable in their scored cell type, 24 of them anchors.
+- F13A1 / TNFSF13B re-check: out of the top 100 on the fresh knockout (109, 114).
+- Rationale facts collected in `docs/rationale_sub2_notes.md`, incl. the filter-change disclosure rule.
+- Waiting on: Finn's circuit rebuild (OSM filter fix) -> one more rebuild + tier_eval.
 
 ## Questions for Zaki
 1. T3 above T2: pursued AP 0.554 vs 0.544, mean AP lower. Kept spec order.
