@@ -1,6 +1,6 @@
 # Finn (Packet C: models + circuit): status
 
-Updated: 23:58 Sat
+Updated: 00:10 Sun
 
 ## Landed (pushed, check_contract OK)
 - **S1 `scores/scores_circuit.csv` (23:42), OK.** 126 rows = 106 genes (macrophage 67, fibroblast 59 rows).
@@ -33,9 +33,36 @@ Updated: 23:58 Sat
   Sub 2 genes per cell type (`run` = ko_2500 / sub2). Scores re-rank-normalised per cell type -> old genes' scores
   shift slightly; re-run merge on it.
 
+## OSM -> OSMR diagnosis (00:10, Zaki's question; nothing rebuilt)
+- **OSM is in CellPhoneDB v5, and the mapping is fine.** Two pairs: `OSM -> OSMR+IL6ST` and `OSM -> LIFR+IL6ST`
+  (interaction_input.csv lines 1806-1807). All subunits mapped to Ensembl and found in the atlas.
+- **It scores 0 for one reason only: macrophage OSM is below the 10% filter.** macrophage -> fibroblast row
+  (`out/circuit_pairs.csv`):
+
+  | | % cells expressing | healthy logCPM | inflamed logCPM | rise | passes 10%? |
+  |---|---|---|---|---|---|
+  | OSM in macrophages (ligand) | **1.6%** | 0.11 | 1.17 | **+1.06** | **no** |
+  | OSMR+IL6ST in fibroblasts (receptor, min of subunits) | 37.5% | 4.26 | 4.91 | +0.66 | yes |
+
+  The receptor side passes easily and also rises. The rise in OSM is among the larger ligand rises (about 10x
+  on the logCPM scale), but OSM is in so few macrophages that the filter cuts it. If OSM passed the filter,
+  raw score = 1.06 x 4.91 x 1.66 = 8.6, **above the current #1 pair (ICAM1, 8.1)**.
+- **Why OSMR and IL6ST get no score at all:** a gene is scored only through a qualifying pair, and none of the
+  20 IL6ST-containing pair-directions qualify. Every IL-6-family ligand is rare in macrophages: IL6 0.9%, OSM 1.6%,
+  LIF 0.2%, IL11 0.04%, IL27/EBI3 6.4%.
+- **Two things make the 2% look worse than it is (both Zaki's call):**
+  1. `pct_expressing_group.csv` pools all three conditions, and Healthy dominates the sample count, so an
+     inflammation-induced ligand gets diluted. % of *inflamed* macrophages only would be higher (number unknown:
+     it needs a per-condition table, from one Modal run on the atlas).
+  2. **Monocytes express OSM in 15.8% of cells**, which passes the filter on its own. The circuit only uses
+     macrophage and fibroblast as senders. Inflammatory monocytes are the OSM source described in IBD
+     (West et al. 2017), so a monocyte -> fibroblast direction would recover OSM -> OSMR **without changing the
+     10% rule**. It is a one-line change to `GROUPS` / sender list in `src/70_circuit.py`.
+- Not done: either change would let our worked example through, so the decision belongs with whoever owns the rationale.
+
 ## Questions for Zaki
-1. OSM: want a variant where the filter uses % expressing in *inflamed* cells only? Needs per-condition pct
-   (one Modal run on the atlas). Changes the rule to make our example appear, so I have not done it.
+1. OSM: (a) add monocyte as a sender (keeps the 10% rule; recommended), (b) filter on % of inflamed cells (needs a
+   Modal run), or (c) leave as is and say in the rationale that the circuit misses OSM because of the filter?
 
 ## Done since last update
 - S5 already done by Zaki (08d5ffd). S4 skipped as ordered.
