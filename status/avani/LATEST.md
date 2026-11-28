@@ -1,28 +1,24 @@
 # Avani (Packet B: priors): status
 
-Updated: 19:02
+Updated: 19:24
 
 ## Done since last update
-- Rationale notes (d): 2-sentence direction-of-effect limitation, CYLD + BCL2L11 (36c9f55)
-- West et al. Nat Med 2017;23(5):579-589 verified, cited in worked example (212a815); trend now "across donor groups" (a7c7962)
-- **Tractability bug fixed (be963c2). Please re-run merge.** Surface rule counted peripheral/cytoplasmic "cell membrane" proteins. 1,472 genes receptor_enzyme -> other; all known targets unchanged; contract OK. In your top 20: SNX20, ERRFI1, LPP drop to x0.5 (NOD2 #36 too: intracellular, correct)
-- 7b variant review below (done on pre-fix priors)
+- **A1 read.** Sub 1 = plain B.
+- **A2 done.** Top-20 review of out/variants/submission_B.csv (below). Contract OK, smoke test 8/9. out/submission.csv is not B yet (Z1 pending).
+- **A3 done.** Handover below + in AGENTS.md section 5 (Avani block trimmed to pointer + handover, per rule 4)
 
-## 7b: top-20 review (A, B, C top 20s are ~identical; differences start below 20)
-Misleading cell-type labels (lymphocyte genes labelled "macrophage", low %expr = likely T/NK contamination or doublets):
-IL2RA (Treg, 17%), CD226 (T/NK, 15%), IL21R (T/B, 12%), CD244 (NK, 11%), PRKCB (mainly B), PTPRC (pan-leukocyte).
-ITGA4 is "macrophage", but vedolizumab acts on gut-homing lymphocytes. TYK2 is "fibroblast" with specificity 0.06 (ubiquitous).
-Biologically odd (wrong drug direction or not a real target):
-CYLD (anti-inflammatory tumour suppressor, inhibiting it would worsen disease), BCL2L11 (BIM, pro-apoptotic; "ion channel" is a ChEMBL artefact),
-KSR1 (scaffold pseudokinase), ERRFI1 (EGFR brake), PRDM1 (transcription factor), LPP/SNX20 (adaptors; fixed by be963c2).
-Pick: **B.** Hidden list is genetic/clinical evidence, and B gets 7/9 smoke targets in (IL23A, IL12B, ITGB7, S1PR1, TNF, JAK1).
-Its cost (IL6ST to #102, 27 cell-type ties) is smaller than A/C missing IL23A/ITGB7 entirely.
+## A2: variant B top 20 (no blockers for Sub 1; all already known, Z4 defers fixes to Sub 2)
+- Nothing technically broken: no blacklisted genes, no duplicates; top 100 = 89 receptor_enzyme / 6 other / 5 secreted.
+- Cell-type labels: lymphocyte genes shown as "macrophage": IL2RA #2, CD226 #12, CD244 #14, IL21R #16 (11-17% expr), PRKCB #5, PTPRC #6. TYK2 #4 "fibroblast" with specificity 0.06.
+- Direction-of-effect: CYLD #13, BCL2L11 #11 (Z6 pending; caveat already in rationale_B_notes (d)). Weak/odd: KSR1 #10 (scaffold pseudokinase), SMURF1 #20 (E3 ligase, direction unclear).
+- Minor: FCGR2B #9 has a phase-3 drug with no indication in OT, so score_clinical is 0 (by design: no indication, no credit).
 
-## Running now / next
-- TWAS: SKIPPED for Sub 1 (no xlsx by 18:50 cut-off). Can add for Sub 2 if the file arrives
-- ~19:20 review new top 20 of out/submission.csv (anchors + A weights), once pushed
-- 19:40 checklist with Zaki
+## Handover (Avani leaves ~20:00)
+- **Finished:** scores/scores_priors.csv (tract fix be963c2, overrides 9471271), blacklist + counts + soft down-weight (28fe564), ref/clinical_overrides.csv, rationale notes a-d (out/rationale_B_notes.md)
+- **Rebuild priors:** `python3 src/40_priors.py --from-cache` (offline, ~5 s, from ref/opentargets/). Without the flag it re-pulls OT (~15 min, MONDO IDs, Bs-batched)
+- **Blacklist:** `src/41_blacklist.py` needs data/hgnc_complete_set.txt (HGNC GCS download); outputs already committed
+- **Half-done: TWAS** (twas_hit = 0). PMC blocks scripts, so the xlsx must be downloaded by hand from PMC8864630 Supplementary Material into data/twas/. Then parse CD/IBD-significant genes into ref/twas_devall2022.csv (symbol, ensembl_id, trait, tissue). The script already reads that file and applies the 0.5 floor. Then rebuild --from-cache, run check_contract, and restore the TWAS sentence in rationale_B_notes (a). ~15 min.
+- **Known gaps:** 6 known targets have genetics 0 (OT direct): TNF, IL23A, JAK1, JAK3, ITGB7, S1PR1 (carried by clinical). IL11 has no IBD drug (not overridden).
 
 ## Questions for Zaki
-(none open; re-merge done 7e65f7f, no demotion list, relabelling with Zaki's agent)
-- Note: post-fix B is stronger still (smoke 8/9, IL6ST back to #37)
+1. Who picks up TWAS for Sub 2: Zaki's agent in the 07:00-09:30 window? (A3 asks me to name someone; I can't assign it)
