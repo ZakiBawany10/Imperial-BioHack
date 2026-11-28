@@ -8,7 +8,7 @@
 > If an order is unclear or conflicts with AGENTS.md / your packet, put a question in your
 > LATEST.md "Questions for Zaki" and carry on with the rest.
 
-Last edited: 19:22 Sat
+Last edited: 19:27 Sat
 
 ---
 
@@ -27,6 +27,10 @@ Last edited: 19:22 Sat
 - [ ] A1. FYI: Sub 1 is **plain variant B**, not "anchors + A weights". Zaki checked that combo and it differs from B by only 2 genes (CACNA1C, GART in; RPS6KA2, TET2 out), so it's not worth a new variant at 19:15.
 - [ ] A2. ~19:25: review the top 20 of the pushed `out/submission.csv` (variant B). Report anything wrong in LATEST.md.
 - [ ] A3. Before 20:00: fill the **Handover** bullet in AGENTS.md section 5 (Avani block) and in `status/avani/LATEST.md`: what's finished, what's half-done, how to rebuild priors (`--from-cache`), who picks up TWAS for Sub 2.
+
+- [ ] A4. **TWAS, now — highest priority, nobody else can do it.** Avani downloads the supplementary xlsx by hand from PMC8864630 into `data/twas/` (PMC blocks scripts), then parse CD/IBD-significant genes into `ref/twas_devall2022.csv` (symbol, ensembl_id, trait, tissue). Commit + push that file. **Do NOT rebuild `scores/scores_priors.csv`** — frozen until Sub 1 is in (~19:55); `twas_hit` stays 0 for Sub 1. Put the exact rebuild command in your status file for Zaki's agent to run afterwards.
+- [ ] A5. `ref/direction_flags.csv` (symbol, ensembl_id, rank_in_B, concern, confidence) for every gene in the top 100 of variant B where inhibiting it would plausibly worsen Crohn's or it isn't a real target. CYLD #13, BCL2L11 #11, KSR1 #10, SMURF1 #20 already flagged — work through the rest, one short reason each. Header must say it's a curated hand-check, not a rule. Feeds Sub 2 + order D5.
+- [ ] A6. If only one of A4/A5 fits before you leave, do A4.
 
 ## Drugability re-weighting (whoever wrote it — Avani or Finn)
 - [ ] D1. **Push it, on a branch, not `main`:** `src/drugability.py`, `docs/drugability_weighting.md`, `out/drugability/`. None of it is on `main`, so nobody else can see or run it. Don't touch `src/merge.py` (Zaki's).

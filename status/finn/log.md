@@ -5,3 +5,5 @@
 18:30 | atlas on Modal, subset 46k cells, tokenised; fine-tune launched 18:28 (A10G) | epoch metrics, then knockout script | none
 18:44 | epoch 1 held-out AUROC fibro 0.79 / macro 0.81 (donor 0.83/0.87) = GO; KO script smoke-tested | epochs 2-4, then knockout | none
 19:04 | epoch 2 AUROC fibro 0.81 / macro 0.83 (donor 0.87/0.89) | epochs 3-4, then KO top 500 | none
+19:25 | fine-tune done: final AUROC fibro 0.82/0.87, macro 0.81/0.92 (cell/donor); uninflamed in between | knockout top 500 running | none
+19:27 | D1: drugability pushed to branch `drugability` (not main) | D3-D7 for Sub 2; KO running | none
