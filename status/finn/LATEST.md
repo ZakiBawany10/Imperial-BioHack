@@ -23,6 +23,6 @@
 1. None. 19:00 check-in: atlas on Modal YES, fine-tune running YES, go/no-go = GO.
 
 ## Anything suspicious
-- Single-gene deletion effects are tiny (cosine shift ~Â±0.001); the null z-score is what makes
+- Single-gene deletion effects are tiny (cosine shift ~+/-0.001); the null z-score is what makes
   them comparable. Expect only a modest number of genes with null_z > 2.
 - Many candidates are expressed in < 20 of the 200 target cells -> scored 0 (not tested).
