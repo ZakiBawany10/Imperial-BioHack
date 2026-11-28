@@ -1,7 +1,7 @@
 # Decisions log (Sat 28 Nov)
 
 1. **Genetics = 0.7 × CD + 0.3 × IBD, direct associations.** Atlas is Crohn's only (confirmed
-   15:59). UC (EFO_0000729) is pulled and kept as a column, not scored. Indirect IBD already
+   15:59). UC (MONDO_0005101) is pulled and kept as a column, not scored. Indirect IBD already
    includes Crohn's evidence, so combining indirect scores would double-count.
 2. **Genetics is a score, not a filter.** A hard filter kills novel candidates and the
    functional-coverage score. Capped at 0.30 because L2G is trained partly on known drug
@@ -19,6 +19,11 @@
 9. **Foundation model at 0.20, fine-tuned, not zero-shot**, with the model-vs-DE rank
    correlation reported (Ahlmann-Eltze et al., Nat Methods 2025).
 10. **Known targets stay in.** Hidden list draws on clinical evidence.
+11. **Open Targets disease IDs are MONDO, not EFO** (found 16:50 — the EFO IDs in the packet
+    return null on the live API). Cite these in the rationale:
+    Crohn's disease **MONDO_0005011** · IBD **MONDO_0005265** · ulcerative colitis **MONDO_0005101**.
+    Pulled with `Bs` (target-ID) batches: OT's plain index pagination reshuffles score ties
+    between pages, silently duplicating ~1% of rows and dropping the same number.
 
 ## Citation corrections for the rationale
 - The TWAS paper's first author is **Devall**, not Carreras-Torres. Abstract: 78 novel genes by
