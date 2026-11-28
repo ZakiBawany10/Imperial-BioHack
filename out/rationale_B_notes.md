@@ -31,7 +31,8 @@ disease-specific mechanisms.
 
 **(c) Worked example: the OSM–OSMR/IL6ST circuit, and why cell type matters.** Oncostatin M
 (OSM) from inflammatory myeloid cells signals through the OSMR–IL6ST (gp130) receptor on
-stromal cells, a pathway linked to anti-TNF non-response in IBD. Our atlas shows the two halves
+stromal cells; high mucosal OSM predicts failure of anti-TNF therapy in IBD, and blocking it
+attenuates anti-TNF-refractory colitis in mice (West et al., Nat Med 2017;23:579–589). Our atlas shows the two halves
 of the circuit in different cells: *OSM* is induced in diseased macrophages (log2FC 1.5), while
 its receptor *OSMR* is essentially fibroblast-restricted (expressed in 38% of fibroblasts vs
 <1% of macrophages), rises with disease (log2FC 0.95) and climbs steadily from healthy through
@@ -47,6 +48,5 @@ each target should be hit in. (IL6ST also has clinical precedence in IBD: the
 trans-signalling blocker olamkicept succeeded in a phase 2 UC trial, Zhang et al.
 JAMA 2023.)
 <!-- Numbers from scores_expression.csv v1 (cc25b4c) and scores_priors.csv (9471271). Re-check
-     if Zaki re-runs expression. Verify the OSM / anti-TNF non-response claim
-     (West et al., Nat Med 2017) before final. -->
+     if Zaki re-runs expression. West et al. verified via Crossref, doi:10.1038/nm.4307. -->
 
