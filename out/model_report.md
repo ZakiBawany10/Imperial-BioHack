@@ -1,0 +1,100 @@
+# Model report — Geneformer fine-tune + in-silico knockout (packet C)
+
+Owner: Finn. Code: `src/modal_app.py`, `src/50_finetune.py`, `src/60_insilico_ko.py` (run on Modal).
+Output: `scores/scores_perturbation.csv` (contract OK, 5,000 rows = 2,500 candidates × 2 cell types).
+
+## Model and data
+- **Model:** Geneformer `gf-6L-10M-i2048` (smallest V1 model), via the `helical` package (v2.2.0).
+  Fine-tuned with a classification head, first 2 of 6 layers frozen, AdamW lr 5e-5, 4 epochs,
+  class-weighted cross-entropy. One NVIDIA A10G, ~55 min.
+- **Cells:** fibroblasts (`Fibroblasts`) + macrophages (4 macrophage labels), capped at 300 cells per
+  donor per cell type → 46,414 cells. Raw counts, tokenised on Ensembl IDs (20,044 genes in vocab).
+- **Task:** Healthy (0) vs CD_inflamed (1). CD_uninflamed was never trained on (held out for the
+  intermediate check).
+- **Split by donor, never by cell:** ~22% of donors held out, drawn separately within each class
+  so both are in the test set. No donor is in both train and test (asserted in code).
+
+| Test set | CD_inflamed cells / donors | Healthy cells / donors |
+|---|---|---|
+| fibroblast | 579 / 14 | 746 / 48 |
+| macrophage | 2,920 / 14 | 3,856 / 51 |
+
+## Held-out-donor performance
+| Epoch | Fibroblast AUROC (cell / donor) | Macrophage AUROC (cell / donor) | Pooled balanced acc. |
+|---|---|---|---|
+| 1 | 0.79 / 0.83 | 0.81 / 0.87 | 0.73 |
+| 2 | 0.81 / 0.87 | 0.83 / 0.89 | 0.74 |
+| 3 | 0.82 / 0.87 | 0.82 / 0.91 | 0.75 |
+| **4 (used)** | **0.82 / 0.87** | **0.81 / 0.92** | **0.74** |
+
+Donor AUROC = each held-out donor's mean predicted P(CD). The final epoch was fixed in advance,
+not picked by test score. Go/no-go: **GO** (≥ 0.70). With only 14 CD test donors per cell type,
+donor-level AUROC carries wide uncertainty.
+
+**Intermediate check (passes):** mean P(CD) for Healthy / CD_uninflamed / CD_inflamed cells is
+0.24 / 0.42 / 0.67 in fibroblasts and 0.39 / 0.57 / 0.79 in macrophages. Uninflamed tissue from
+Crohn's patients scores between the two classes, though the model never saw it.
+
+## In-silico knockout
+- **Target cells:** 200 CD_inflamed cells per cell type from **held-out** donors (fibroblast 14
+  donors, macrophage 13).
+- **Healthy centroid:** mean embedding of 1,500 healthy cells per cell type from training donors.
+- **Knockout:** delete the gene's token from the cell's rank-ordered input, re-embed (mean of the
+  last hidden layer). `shift = cosdist(orig, centroid) − cosdist(perturbed, centroid)`, averaged
+  over target cells that express the gene. Positive = deletion moves the cell towards healthy.
+- **Genes:** all 2,500 candidates in `ref/candidates_for_ko.txt`. A gene must be present in ≥ 20 of
+  the 200 target cells to be scored. Scored: fibroblast 1,728, macrophage 1,642. The rest get score 0.
+- **Null:** 200 random genes per cell type, expressed in ≥ 20 target cells, not in the candidate
+  list. `null_z = (shift − mean_null) / sd_null`. `score_perturbation` = rank-normalise
+  max(null_z, 0) onto (0, 1]. Zeros stay 0.
+- **Genes with null_z > 2:** fibroblast 23, macrophage 45.
+- Sanity: our embedding path reproduces helical's own classifier output exactly (r = 1.000). The
+  knockout shift agrees with the drop in classifier P(CD) (Spearman 0.63 in both cell types).
+
+## Agreement with DE (`score_disease`, A's file)
+| Cell type | Genes tested | Spearman ρ (score_perturbation vs score_disease) |
+|---|---|---|
+| fibroblast | 1,728 | 0.03 |
+| macrophage | 1,642 | −0.05 |
+
+Across all tested candidates, the knockout ranking is essentially **independent of DE** (ρ ≈ 0). So
+the model is not just recapitulating DE, and it adds a separate signal. At the very top, though, the
+strongest hits are mostly genes that DE also flags as up in disease (see below).
+
+## Top 15 genes by null_z
+**Fibroblast:** FOS (z 14.8), STAT1 (13.0), HLA-B (6.8), GBP1 (4.0), JUNB (3.7), TYMP (3.7),
+RFLNB (3.5), RHOB (3.4), WARS (3.3), TMEM51 (3.1), IFI27 (3.1), B2M (3.0), SREBF2 (2.9), WHAMM (2.4),
+TULP3 (2.4).
+
+**Macrophage:** IFITM3 (10.6), STAT1 (7.9), FOS (7.8), F13A1 (7.2), GK (4.9), SNRPA (4.6),
+GAPDH (4.5), TYMP (4.5), TM2D2 (4.1), CEACAM4 (3.6), TRIT1 (3.5), CAPN2 (3.3), FCGR3A (3.3),
+B2M (3.2), GTPBP4 (3.2).
+
+**Sanity read:**
+- **Plausible:** STAT1 is top-2 in both cell types. It's the hub of the interferon/JAK-STAT pathway,
+  consistent with JAK inhibitors working in Crohn's. Other interferon-response genes rank near it
+  (GBP1, IFITM3, IFI27, WARS, TYMP). FCGR3A and F13A1 mark inflammatory and wound-healing
+  macrophage states.
+- **Caution:**
+  - FOS and JUNB are classic tissue-dissociation stress genes, so they may be technical, not biological.
+  - HLA-B is on the hard blacklist (`HLA-`).
+  - GAPDH and B2M are housekeeping or ubiquitous genes.
+  - The interferon genes fall in the soft-downweight list (MSigDB IFN hallmarks).
+  The merge's blacklist and soft downweight already handle the HLA and interferon cases.
+
+## What broke / caveats
+- helical's duplicate-gene-ID collapse step crashes on this atlas (it loses `var['ensembl_id']`).
+  Fixed by switching it off: the atlas IDs are already unique.
+- Geneformer reads at most 2,048 genes per cell, and the median cell uses 2,022. A gene ranked
+  below that in a cell can't be knocked out there, so low-expressed genes are under-tested.
+- Single-gene deletions move cells very little (shift ~10⁻³ in cosine distance). The z-score
+  against the null is what makes genes comparable, so treat this as a weak channel (weight 0.20).
+- The fibroblast null mean is slightly negative (−0.002): deleting a random expressed gene moves
+  fibroblasts very slightly away from healthy on average. The z-score corrects for this.
+- Published benchmarks show foundation models often fail to beat simple linear baselines on
+  perturbation prediction (Ahlmann-Eltze et al., *Nat Methods* 2025). We fine-tuned and kept the
+  weight at 0.20 for that reason.
+
+## Compute
+Modal, one A10G for fine-tuning (~55 min), 2× A10G for knockout (~5 min each), plus CPU for data
+prep. Total spend **$2.34, all covered by credits**. Billed $0.00.

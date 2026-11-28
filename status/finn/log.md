@@ -7,3 +7,4 @@
 19:04 | epoch 2 AUROC fibro 0.81 / macro 0.83 (donor 0.87/0.89) | epochs 3-4, then KO top 500 | none
 19:25 | fine-tune done: final AUROC fibro 0.82/0.87, macro 0.81/0.92 (cell/donor); uninflamed in between | knockout top 500 running | none
 19:27 | D1: drugability pushed to branch `drugability` (not main) | D3-D7 for Sub 2; KO running | none
+19:33 | F1+F2 done: KO 2,500 genes, scores_perturbation.csv + model_report.md pushed; D1-D6 on branch | Zaki decides perturbation weight + drugability adoption | none
