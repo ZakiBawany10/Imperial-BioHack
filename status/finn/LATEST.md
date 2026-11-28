@@ -1,28 +1,31 @@
-﻿Updated: 19:25
+# Finn (Packet C: models): status
+
+Updated: 19:33
 
 ## Done since last update
-- Fine-tune FINISHED (4 epochs, gf-6L-10M-i2048, A10G, ~55 min). Final checkpoint = epoch 4
-  (pre-declared; not picked by test score). Held-out donors, never seen in training:
-    epoch | fibro AUROC cell / donor | macro AUROC cell / donor
-      1   |   0.79 / 0.83            |   0.81 / 0.87
-      2   |   0.81 / 0.87            |   0.83 / 0.89
-      3   |   0.82 / 0.87            |   0.82 / 0.91
-      4   |   0.82 / 0.87            |   0.81 / 0.92
-  Plateaued after epoch 2. Test set: 14 CD + ~50 healthy donors per cell type.
-- CD_uninflamed check PASSES (final): mean P(CD) Healthy / uninflamed / inflamed
-    fibro 0.24 / 0.42 / 0.67;  macro 0.39 / 0.57 / 0.79
-- D1 done: drugability re-weighting pushed to branch `drugability` (not main): src/drugability.py,
-  docs/drugability_weighting.md, out/drugability/. Sub 2 only (D2). D3-D7 still open.
+- F1 done: fine-tune finished (epoch 4 final; held-out AUROC fibro 0.82 cell / 0.87 donor, macro 0.81 / 0.92).
+  Knockout run on final checkpoint: top 500, then all 2,500 candidates, both cell types.
+- F2 done: `scores/scores_perturbation.csv` (5,000 rows, check_contract OK) + `out/model_report.md`.
+  Pushed 19:33, before the 19:35 freeze. Not read by Sub 1's merge.
+- F3: this update.
+- D1-D6 done on branch `drugability` (f9e38b3): B baseline, floor 0.7, collagen halving removed, direction flags
+  described as a curated list. Not on main.
 
-## Running now / next step
-- Knockout launched 19:25 on final checkpoint: top 500 candidates + 200 null genes,
-  both cell types in parallel (2x A10G). Then extend to all 2,500 (resumes), then
-  scores_perturbation.csv + contract check + push.
+## Results
+- null_z > 2: 23 genes (fibroblast), 45 (macrophage). 747 / 817 genes have score > 0; the rest not tested (<20 cells).
+- Spearman rho vs score_disease: 0.16 fibro, 0.17 macro (all genes); about 0 among scored genes only.
+
+## Next
+- Drugability: D7 agreed. Zaki decides adoption for Sub 2. Wait for ref/direction_flags.csv (A5) to replace my 4 flags.
+- Optional: Tahoe-x1 centrality; stronger null (more random genes). Hard abort stays 02:00 (not needed).
 
 ## Blockers / questions for Zaki
-1. None.
+1. Perturbation weight in Sub 2: 0.20 as planned or 0.10? (see Suspicious)
+2. Collagens (D4): halving removed. Without anchors they would enter at ranks 62-84; keep them out or in?
 
 ## Anything suspicious
-- Single-gene deletion effects are tiny (cosine shift ~+/-0.001); null z-score makes them
-  comparable. Expect only a modest number of genes with null_z > 2.
-- Many candidates are expressed in < 20 of the 200 target cells -> scored 0 (not tested).
+- Top perturbation genes are interferon / immediate-early genes (STAT1, GBP1, IFITM3, FOS, B2M, HLA-B). 8 of the
+  fibro top 20 and 5 of the macro top 20 are in the soft-downweight set. The model mostly uses the inflammation
+  signature. Shifts rest on a median of ~50 cells.
+- I launched a duplicate knockout run by mistake (another session had already started one). Same settings and seed;
+  not compared, no known harm.
