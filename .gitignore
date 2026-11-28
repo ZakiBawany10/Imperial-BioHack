@@ -10,3 +10,7 @@ wandb/
 *.pt
 *.safetensors
 .venv/
+
+# macOS
+.DS_Store
+**/.DS_Store
