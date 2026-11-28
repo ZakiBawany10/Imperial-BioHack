@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 23:24
+Updated: 23:28
 
 ## FINN
 - Z11 slim tables were pushed at 23:11 (d701e62), BEFORE Zaki made Z11 fallback-only and added S0.
@@ -25,8 +25,7 @@ Updated: 23:24
 - INSTRUCTIONS S0 rewrite committed for Zaki (23341bb). Z11 tables stay: Finn's only input.
 
 ## Questions for Zaki
-1. Delete stale docs/BioHack_status_Sub2_plan.xlsx?
-2. Tier 3 (IL23A, S1PR1, MADCAM1...) above tier 2 scores pursued AP 0.554 vs 0.535 but mean 0.4225 vs 0.4233. Kept spec order.
+1. Tier 3 (IL23A, S1PR1, MADCAM1...) above tier 2 scores pursued AP 0.554 vs 0.535 but mean 0.4225 vs 0.4233. Kept spec order.
 
 ## Anything suspicious
 - IL6ST (worked-example partner) in tier 4 at 77: genetics 0.55, clinical 0.50, misses both tier cut-offs.

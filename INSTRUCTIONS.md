@@ -112,6 +112,50 @@ to 1,846. Keep it, but do not rely on it — the assertion to write is on the an
 
 ---
 
+## Sub 2 as built tonight (Z14, 23:28 — written by Zaki's agent, authorised for Z14 only)
+
+**Candidate:** `out/variants/submission_S2.csv` (+ `_annotated.csv`), commit 817fbb2, approved by Zaki.
+Rebuild: `python3 src/merge.py --variant S2` (writes `out/variants/` + `data/ranking_S2.csv`; the
+default `python3 src/merge.py` is still Sub 1). It is **not** `out/submission.csv` yet: at 10:30 copy
+the final `out/variants/submission_S2.csv` over it.
+
+**Shape, exactly as coded (`WEIGHTS_S2` in `src/merge.py`):** the 22:45 table above, unchanged.
+- Circuit (0.15) reads `scores/scores_circuit.csv` if it exists, joined on ensembl_id + cell_type;
+  **today it is absent, so it scores 0** and ranks nothing. Missing circuit = ship without it, no code change.
+- Knockout (0.10) = `scores/scores_perturbation.csv` (still the old 2,500-gene run; 4,732 rows scored).
+  **Knockout credit is zeroed for 14 dissociation-stress genes** (`DISSOCIATION_IEG`, van den Brink 2017):
+  FOS was the top knockout hit (z 14.8) on a technical signal. FOS 51 -> 156, IL7R in at 100.
+- Multiplier = drugability v2 `drug_multiplier x direction_factor` (`out/drugability/drugability_scores.csv`).
+- Anchors: B's rule minus direction-flagged genes. **Hard checks (script exits on failure): exactly 45
+  anchors, all in the top 100, none of the 18 co-medication genes in the top 100** (best is RBX1, 1,854).
+- **Order (Z13):** top 100 sorted by confidence tier, then score. T1 clinical >= 0.75 AND (RNA signal OR
+  genetics >= 0.3); T2 genetics >= 0.9 AND RNA signal; T3 clinical, no RNA; T4 the rest. Counts 30/22/15/33.
+  Picked by AP@100 sweep (`src/tier_eval.py`): mean proxy AP 0.342 (score order) -> 0.424; pursued AP
+  0.349 -> 0.544. Sub 1 as submitted: 0.326 / 0.320.
+
+**vs Sub 1:** 78 kept, 22 out (the 18 co-medication genes, UBE2L3 essential-gene rule, PRDM1, DCBLD1,
+RPS6KA2), 22 in (NOD2, PTPN22, ERAP1, ERAP2, CCL2, SHC1, SNX20, ITGAL, APOE, IL7R ...). Smoke 8/9 both
+(IL11 still absent). Cell types macrophage/fibroblast/no-RNA 50/23/27 -> 55/27/18.
+
+**07:00 re-merge checklist (Z15):**
+1. Pull. `check_contract.py` each of Finn's files: `scores_circuit.csv`, `scores_direction.csv`, and the
+   fresh 427-gene `scores_perturbation.csv` (replaces the 2,500-gene file).
+2. `python3 src/merge.py --variant S2`. The 45-anchor / co-medication checks must print OK.
+   Confirm the "zeroed for N dissociation-stress" line: FOS will probably top the new knockout again.
+3. **Re-check F13A1 (95) and TNFSF13B (96).** Both have **zero genetics** (clinical 0.5 / 0.4 only).
+   Knockout is 0.10 of their ~0.42 score, but it is **decisive**: they clear the cut (PDE8A 0.410)
+   by 0.007 and 0.003, so without the knockout both fall out. Their place depends entirely on the
+   fresh run. Ranks 95-100 (F13A1, TNFSF13B, TET2, ITGAL, ITGA2, IL7R) all sit within 0.007 of the cut.
+4. `python3 src/tier_eval.py`; if a different threshold set wins, update `TIER_*` in merge.py.
+5. Weights: `src/drugability_eval.py` measures Sub 1 weights through `rerank()`, not `WEIGHTS_S2`, so it
+   cannot re-measure the Sub 2 weights. Compare S2 weight variants with `tier_eval.py`'s proxies instead.
+6. Diff against tonight's 817fbb2 and against Sub 1 before copying to `out/submission.csv`.
+
+**Open for Zaki:** (a) T3 above T2 scores pursued AP higher (0.554 vs 0.544) but mean AP lower; kept the
+spec order. (b) IL6ST, our worked-example partner, is T4 at 77 (genetics 0.55, clinical 0.50).
+
+---
+
 ## Zaki's agent (Packet A)
 
 - [ ] Z10. **Repo hygiene, first.** `git pull --rebase` (local main is behind origin), then commit
