@@ -1,10 +1,10 @@
 # Avani (Packet B: priors): status
 
-Updated: 19:24
+Updated: 19:25
 
 ## Done since last update
 - **A1 read.** Sub 1 = plain B.
-- **A2 done.** Top-20 review of out/variants/submission_B.csv (below). Contract OK, smoke test 8/9. out/submission.csv is not B yet (Z1 pending).
+- **A2 done.** Top-20 review of out/variants/submission_B.csv (below). Contract OK, smoke test 8/9. Verified out/submission.csv == variant B byte-for-byte (a568ef5).
 - **A3 done.** Handover below + in AGENTS.md section 5 (Avani block trimmed to pointer + handover, per rule 4)
 
 ## A2: variant B top 20 (no blockers for Sub 1; all already known, Z4 defers fixes to Sub 2)
@@ -21,4 +21,5 @@ Updated: 19:24
 - **Known gaps:** 6 known targets have genetics 0 (OT direct): TNF, IL23A, JAK1, JAK3, ITGB7, S1PR1 (carried by clinical). IL11 has no IBD drug (not overridden).
 
 ## Questions for Zaki
+2. D1-D7 (drugability): not written by Avani's agent. No drugability files or branches exist on Avani's laptop, so it's probably Finn's or another machine's.
 1. Who picks up TWAS for Sub 2: Zaki's agent in the 07:00-09:30 window? (A3 asks me to name someone; I can't assign it)
