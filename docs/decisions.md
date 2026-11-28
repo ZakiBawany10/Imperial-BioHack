@@ -6,7 +6,10 @@
 2. **Genetics is a score, not a filter.** A hard filter kills novel candidates and the
    functional-coverage score. Capped at 0.30 because L2G is trained partly on known drug
    targets (good for hit recovery, biased against novelty).
-3. **TWAS = floor inside genetics:** max(OT score, 0.5 if TWAS hit). Source: Devall,
+3. ~~**TWAS = floor inside genetics**~~ **— REVERSED 19:35 Sat, TWAS scrapped entirely for Sub 1 and
+   Sub 2.** Reason in AGENTS.md decisions log. `twas_hit` stays 0 for all genes; the code handles the
+   missing `ref/twas_devall2022.csv` by design. Original decision kept below for the record:
+   max(OT score, 0.5 if TWAS hit). Source: Devall,
    Carreras-Torres et al., J Crohn's Colitis 2022;16(2):275. TWAS on its own over-calls
    neighbouring co-regulated genes and uses bulk tissue (Wainberg et al., Nat Genet 2019), so it
    rescues genes rather than leading.

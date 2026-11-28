@@ -81,12 +81,13 @@ Authoritative contracts: `docs/team_rules.md` ("File contracts"). Gene key every
 
 ### Avani
 - Status: see `status/avani/LATEST.md`
-- **Handover:** Finished: `scores/scores_priors.csv` (contract OK), blacklist, soft down-weight, `ref/clinical_overrides.csv`, `out/rationale_B_notes.md` (a–d). Rebuild priors offline: `python3 src/40_priors.py --from-cache` (~5 s, reads `ref/opentargets/`). Half-done: **TWAS** (all `twas_hit = 0`). Download the PMC8864630 supplementary xlsx by hand into `data/twas/`, parse into `ref/twas_devall2022.csv` (the script already applies the 0.5 floor), rebuild, check_contract, restore the TWAS sentence (~15 min). Owner for Sub 2: TBD by Zaki. Details: `status/avani/LATEST.md`.
+- **Handover:** Finished: `scores/scores_priors.csv` (contract OK), blacklist, soft down-weight, `ref/clinical_overrides.csv`, `out/rationale_B_notes.md` (a–d). Rebuild priors offline: `python3 src/40_priors.py --from-cache` (~5 s, reads `ref/opentargets/`). **TWAS: SCRAPPED entirely** (Zaki, 19:35) — not half-done, not pending, no owner needed. All `twas_hit = 0` and they stay 0; the code handles the missing `ref/twas_devall2022.csv` by design. Half-done instead: **the `clin_ibd` co-medication fix** (22 of B's 63 anchors are co-medications that inherited the trial's IBD indication) — see `docs/clin_ibd_fix.md` and `status/avani/LATEST.md`.
 
 ## 6. Blockers / requests
 - [ ] <who> needs <what> from <whom>
 
 ## 7. Decisions log (append only, newest at bottom)
 - <time> <decision> (<who>)
+- 19:35 **TWAS scrapped entirely** (Sub 1 and Sub 2), reversing the TWAS decision (item 3) in `docs/decisions.md`. It's an IBD-wide list against a Crohn's-only atlas, acts only as a 0.5 floor so it can lift nothing already scoring above that, over-calls via correlated neighbouring genes, and the anchors already carry the 6 known targets with zero OT genetics. `twas_hit` stays 0; the missing ref file is handled by design. For Sub 2 the rationale states it as a deliberate exclusion, not a retrieval failure (Zaki)
 - 19:15 Added `INSTRUCTIONS.md` (Zaki-only orders file; agents pull + read it every prompt). Live status lives in `status/<name>/LATEST.md`, not section 5 (Zaki)
 - 19:10 CLAUDE.md now contains only `@AGENTS.md`; the previous shared rules, contracts and timeline moved unchanged to `docs/team_rules.md` (Zaki)
