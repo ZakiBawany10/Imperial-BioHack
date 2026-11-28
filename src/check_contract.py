@@ -4,6 +4,8 @@ Usage:
     python3 src/check_contract.py scores/scores_expression.csv
     python3 src/check_contract.py scores/scores_priors.csv
     python3 src/check_contract.py scores/scores_perturbation.csv
+    python3 src/check_contract.py scores/scores_circuit.csv
+    python3 src/check_contract.py scores/scores_direction.csv
     python3 src/check_contract.py scores/blacklist_counts.csv
     python3 src/check_contract.py out/submission.csv
 
@@ -44,6 +46,21 @@ CONTRACTS = {
         "key": ["ensembl_id", "cell_type"],
         "unit": ["score_perturbation"],
         "enums": {"cell_type": {"fibroblast", "macrophage"}},
+    },
+    "scores_circuit": {
+        "columns": ["ensembl_id", "symbol", "cell_type", "partner_symbol", "direction",
+                    "score_circuit"],
+        "key": ["ensembl_id", "cell_type"],
+        "unit": ["score_circuit"],
+        "enums": {"cell_type": {"fibroblast", "macrophage"},
+                  "direction": {"macrophage->fibroblast", "fibroblast->macrophage"}},
+    },
+    "scores_direction": {
+        "columns": ["ensembl_id", "symbol", "cell_type", "shift_ko", "shift_oe", "direction"],
+        "key": ["ensembl_id", "cell_type"],
+        "unit": [],
+        "enums": {"cell_type": {"fibroblast", "macrophage"},
+                  "direction": {"block", "activate", "unclear"}},
     },
     "blacklist_counts": {
         "columns": ["class", "pattern", "n_removed"],

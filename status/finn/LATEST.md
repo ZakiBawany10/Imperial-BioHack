@@ -1,26 +1,30 @@
-# Finn (Packet C: models): status
+# Finn (Packet C: models + circuit): status
 
-Updated: 19:50
+Updated: 23:42 Sat
 
-## Done since last update
-- Drugability v2 on branch `drugability` (11d3fb1). Not on main, not in any submission. Doc: `docs/drugability_weighting.md`.
-  - New: DepMap essential rule (OT isEssential; kept only if phase>=3 immune drug: keeps DHFR/IMPDH2), replaces regex.
-  - New: uses Avani's `ref/direction_flags.csv`, but only flags artefact/not-a-target genes WITHOUT genetics (21 genes:
-    PPIs, SGLT2, IMiD machinery, NCBP1/2...). Genetics-backed flags (GPR65, PTPN2, IL2RA, CYLD) kept + modality note.
-  - New: `src/drugability_eval.py`, 15 variants scored vs 7 proxy lists (OT CD/UC/IBD + 43 pursued IBD targets).
-- Earlier: F1-F3 done (KO 2,500 x 2, scores_perturbation.csv + model_report.md).
+## Landed (pushed, check_contract OK)
+- **S1 `scores/scores_circuit.csv` (23:42), OK.** 126 rows = 106 genes (macrophage 67, fibroblast 59 rows).
+  Script `src/70_circuit.py` (2 s, offline). Pair table for the rationale: `out/circuit_pairs.csv`.
+  - DB: **CellPhoneDB v5** (downloaded, not hand-written) in `ref/lr_db/cellphonedb_v5/`. 2,508 ligand-receptor
+    pairs, all mapped to Ensembl; x2 directions = 4,998 pair-directions; **82 qualify** (fibro->macro 56, macro->fibro 26).
+  - Score = (ligand rise in inflamed senders) x (receptor level on inflamed receivers) x (1 + receptor rise).
+    Complexes = min over subunits. 10% expression filter on both sides. Score is a rank in (0, 1]; absent = 0.
+  - Top pairs: ICAM1->ITGAX/ITGB2, CXCL9/CXCL10->DPP4, ICAM1->ITGAL, **CCL2->CCR2**, C3->C3AR1, APP->CD74,
+    THBS1->CD36, TNFSF10->TNFRSF10B, **VCAM1->ITGA4/ITGB1**. TNF->TNFRSF1A rank 31, TGFB1->TGFBR rank 66.
+  - Note: the Sub 2 entrants CCL2, CCR2, VCAM1, ITGAL and C3 all get a circuit score without being picked for it.
+  - **Sanity check: OSM->OSMR does NOT surface.** Not tuned. Reason: OSM is in 2% of macrophages and
+    `pct_expressing_group.csv` is pooled across conditions, so the 10% filter removes it (dL is +1.06, so it does rise).
+    Same for IL1B->IL1R1 (IL1R1 5% of fibroblasts), IL6 (1%), IL11 (0%).
 
-## Results (recommended v2, floor 0.7, vs B alone)
-- smoke 8 -> 8; pursued 33 -> 34; OT top100 35 -> 37; top200 51 -> 54; genetic 34 -> 43; clinical-proxy 46 -> 37.
-- novel 20 -> 25; fibro/macro/tie 23/50/27 -> 30/52/18. Applying ALL 52 flags is worse on every proxy.
-- P2Rank skipped: only 4 genes near the cut-off lack pocket evidence in OT.
-
-## Next
-- Zaki decides adoption for Sub 2. Re-run `drugability_eval.py` on final Sub 2 weights (with perturbation).
+## Running
+- **S3 GPU jobs** (launched 23:24, ~6 min): KO + overexpression, 427 genes + 200 nulls x 2 cell types.
+  Gene set `ref/candidates_sub2.csv` = Sub 1 top 100 + drug-weighted top 400 + smoke 9 + 31 named (NOD2, PTPN22,
+  autophagy genes...). `scores/scores_direction.csv` next.
 
 ## Questions for Zaki
-1. Adopt v2 for Sub 2? Main risk: if the hidden list is mechanical OT clinical evidence, the 21 artefacts were hits.
-2. Perturbation weight in Sub 2: 0.20 or 0.10 (top KO genes are mostly IFN / immediate-early)?
+1. OSM: want a variant where the filter uses % expressing in *inflamed* cells only? Needs per-condition pct
+   (one Modal run on the atlas). Changes the rule to make our example appear, so I have not done it.
 
-## Anything suspicious
-- Old 3-bucket tract_multiplier (0.5 for "other") is harsher than v2's floor 0.7: CCL2 121 -> 11, CCL11 24 -> 4.
+## Done since last update
+- S5 already done by Zaki (08d5ffd). S4 skipped as ordered.
+- New contracts `scores_circuit` / `scores_direction` in `check_contract.py` (logged in AGENTS.md section 7).
