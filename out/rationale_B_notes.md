@@ -6,14 +6,14 @@ disease (MONDO_0005265), using the `genetic_association` evidence score, whose G
 component is Open Targets' locus-to-gene (L2G) model over fine-mapped credible sets.
 Because the atlas is Crohn's-only, genetics = 0.7 × CD + 0.3 × IBD; we use direct rather
 than indirect associations because indirect IBD already propagates Crohn's evidence and
-would count it twice (UC, MONDO_0005101, is kept as an annotation column only). Genes that
-are significant in the Crohn's/IBD cell-compartment TWAS of Devall et al. (J Crohn's Colitis
-2022) get a floor of 0.5, so expression-mediated risk genes without a strong L2G call are
-not lost. Non-zero scores are rank-normalised onto (0, 1]; no evidence stays 0. In total
+would count it twice (UC, MONDO_0005101, is kept as an annotation column only). We planned a
+TWAS floor (genes significant in the Crohn's/IBD cell-compartment TWAS of Devall et al.,
+J Crohn's Colitis 2022, would get at least 0.5) but the supplementary tables could not be
+retrieved in time, so TWAS was skipped for this submission and genetics rests on Open
+Targets alone. Non-zero scores are rank-normalised onto (0, 1]; no evidence stays 0. In total
 1,334 protein-coding genes carry genetic support. Genetics is a weighted score, not a filter,
 and is capped at 30% of the total because L2G is trained partly on known drug targets: it
 helps recover established targets but is biased against novel ones.
-<!-- TWAS: update the sentence above if the supplement could not be parsed ("TWAS skipped"). -->
 
 **(b) Genes excluded.** Before ranking, 7,248 genes were hard-removed as technical or
 non-actionable signal (matched on HGNC symbol across all locus types): ribosomal proteins
