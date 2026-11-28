@@ -118,13 +118,14 @@ to 1,846. Keep it, but do not rely on it — the assertion to write is on the an
       the trimmed 324-word rationale that exists only in the working tree, add both `.DS_Store`
       files to `.gitignore`, and commit `docs/SETUP.md`, the build-plan PDF and
       `BioHack_status_Sub2_plan.xlsx`. The rationale we actually submitted is not in git.
-- [ ] Z11. **Slim pseudobulk export — do this before anything else that takes time. IT BLOCKS FINN.**
-      New script `src/21_export_slim.py` reading `data/pseudobulk_logcpm.parquet` and
-      `data/pct_expressing.parquet`, writing `ref/pseudobulk_group_means.csv`: one row per
-      (cell_type group × condition), columns = Ensembl IDs, values = mean logCPM across that
-      group's samples, plus `ref/pct_expressing_group.csv` (12 groups × genes). 12 groups × 3
-      conditions. `data/` is gitignored and the full parquet is 272 MB, so the slim table goes in
-      `ref/` and gets committed and pushed. Tell Finn in your status file the moment it is pushed.
+- [ ] Z11. **FALLBACK ONLY — do not start this unless Finn asks.** Finn now generates pseudobulk
+      himself (see S0), so this is no longer on the critical path and nothing of his is blocked on
+      you. If he hits a problem with the atlas or with `src/20_pseudobulk.py`, then and only then:
+      write `src/21_export_slim.py` to produce `ref/pseudobulk_group_means.csv` (mean logCPM per
+      cell-type group x condition, 12 x 3 = 36 rows) and `ref/pct_expressing_group.csv` from
+      `data/pseudobulk_logcpm.parquet` and `data/pct_expressing.parquet`, and push them. The full
+      parquet is 272 MB so it can never be committed; the slim tables are a few MB. ~15 minutes.
+
 - [ ] Z12. **merge.py for Sub 2.** Add `score_perturbation` at 0.10. Replace `tract_multiplier`
       with drugability v2's `drug_multiplier × direction_factor` and exclude direction-flagged
       genes from the anchor rule (`rerank()` in `src/drugability.py` on branch `drugability` is the
@@ -153,6 +154,20 @@ to 1,846. Keep it, but do not rely on it — the assertion to write is on the an
 - [ ] Z17. **10:30.** Pre-submission checklist, `check_contract.py`, submit by 10:50, log it.
 
 ## Finn's agent (Packet C, plus Packet B which needs no work)
+
+- [ ] S0. **Generate the expression tables yourself — do this while the S3 GPU jobs are running.**
+      `python3 src/20_pseudobulk.py` writes `data/pseudobulk_logcpm.parquet` (rows = cell-type group
+      x sample, cols = Ensembl, ln(CPM+1)), `data/pseudobulk_meta.csv` and
+      `data/pct_expressing.parquet`. It is deterministic and already in the repo, so your output is
+      identical to Zaki's by construction. Run it wherever the atlas already is — the Modal volume
+      at `/vol/atlas/` if that is your only copy. `data/` is gitignored and the parquet is 272 MB,
+      so it never gets committed; it stays local to you.
+      This replaces the hand-off that used to block you: you are no longer waiting on Zaki for
+      anything. It also gives you the **per-donor** rows, which group averages would have thrown
+      away — so the circuit channel can test whether a ligand-receptor pair's rise is statistically
+      real across donors, not just higher on average. Do that if time allows and report it; it is a
+      stronger rationale sentence than a bare fold change.
+      If the script fails, say so in your status file immediately and Zaki falls back to Z11.
 
 - [ ] S3. **Launch the GPU jobs first — they run unattended while you do S1.**
       **Gene set: do NOT use `out/submission.csv` alone.** That is Sub 1's list, and Sub 2 swaps
@@ -184,9 +199,9 @@ to 1,846. Keep it, but do not rely on it — the assertion to write is on the an
       **macrophage → fibroblast** direction as (ligand rise in inflamed vs healthy macrophages) ×
       (receptor level and rise on inflamed fibroblasts), and the **fibroblast → macrophage**
       direction the same way reversed. A gene's score is the best pair it takes part in; record the
-      partner and the direction for the rationale. Input: `ref/pseudobulk_group_means.csv` and
-      `ref/pct_expressing_group.csv` from Zaki's Z11 — **wait for that push**; do not reload the
-      atlas or rebuild pseudobulk yourself.
+      partner and the direction for the rationale.
+      Input: run **S0 first** — you generate the expression tables yourself, see below. Do not wait
+      on Zaki.
       Sanity check before handing over: the known macrophage→fibroblast axes should surface on
       their own. OSM→OSMR is the one to look for, since it is our worked example. If nothing known
       appears, say so rather than tuning until it does.
