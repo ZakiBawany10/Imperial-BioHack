@@ -98,3 +98,17 @@ B2M (3.2), GTPBP4 (3.2).
 ## Compute
 Modal, one A10G for fine-tuning (~55 min), 2× A10G for knockout (~5 min each), plus CPU for data
 prep. Total spend **$2.34, all covered by credits**. Billed $0.00.
+
+## Agreement with differential expression (C4 requirement)
+Spearman rho between `score_perturbation` and `score_disease`, matched on gene x cell type:
+
+| Cell type | all 2,500 genes (zeros included) | only genes with score > 0 | top-100 overlap with top-100 by score_disease |
+|---|---|---|---|
+| fibroblast | 0.157 | 0.078 (n = 747) | 13 |
+| macrophage | 0.167 | -0.018 (n = 817) | 14 |
+
+Far below 0.8, so the model ranking is not just a recapitulation of DE. The all-gene rho is mostly "tested vs
+untested" (about 70% of genes score 0). Among scored genes there is essentially no rank agreement. Of the top 20
+by perturbation score, 8 (fibroblast) and 5 (macrophage) are in the interferon/inflammatory hallmark soft-downweight
+set. Shifts rest on a median of about 50 cells per gene. Suggested Sub 2 weight: 0.20 as planned, or 0.10 if Sub 1's
+score says hit recovery is genetics/clinical-driven.
