@@ -24,6 +24,12 @@
     Crohn's disease **MONDO_0005011** · IBD **MONDO_0005265** · ulcerative colitis **MONDO_0005101**.
     Pulled with `Bs` (target-ID) batches: OT's plain index pagination reshuffles score ties
     between pages, silently duplicating ~1% of rows and dropping the same number.
+12. **Clinical stage mapping** (OT `clinicalStage` → `clin_max_phase`): approval / phase 4 /
+    withdrawn = 4; pre-approval and phase 2/3 = 3; phase 2 and phase 1/2 = 2; phase 1 = 1;
+    early phase 1 = 0.5; IND / unknown = 0. Agreed with Zaki 17:30.
+13. **3 clinical overrides for Open Targets linking gaps, listed in ref/clinical_overrides.csv**
+    (TNFSF15 tulisokibart ph3; IL6ST olamkicept ph2; IL7R lusvertikimab ph2; each cited).
+    Overrides only raise evidence. IL11 checked: no IBD drug at phase ≥2, not overridden.
 
 ## Citation corrections for the rationale
 - The TWAS paper's first author is **Devall**, not Carreras-Torres. Abstract: 78 novel genes by

@@ -312,9 +312,21 @@ if __name__ == "__main__":
     raw = raw.where(df.twas_hit == 0, raw.clip(lower=0.5))
     df["genetic_raw"] = raw
     df["score_genetic"] = rank_normalise_nonzero(raw).round(6)
+    # Manual clinical overrides for OT linking gaps (ref/clinical_overrides.csv, each cited).
+    # Only ever RAISES evidence: max(existing, override); IBD indication -> weight 1.0.
+    ov = pd.read_csv(REF / "clinical_overrides.csv")
+    for r in ov.itertuples():
+        m = df.ensembl_id == r.ensembl_id
+        assert m.sum() == 1 and df.loc[m, "symbol"].item() == r.symbol, f"override {r.symbol}: ID mismatch"
+        before = df.loc[m, ["clin_max_phase", "clin_ibd", "score_clinical"]].values[0].tolist()
+        df.loc[m, "clin_max_phase"] = max(before[0], r.clin_max_phase)
+        df.loc[m, "clin_ibd"] = max(before[1], r.clin_ibd)
+        df.loc[m, "score_clinical"] = max(before[2], r.clin_max_phase / 4 * (1.0 if r.clin_ibd else 0.4))
+        after = df.loc[m, ["clin_max_phase", "clin_ibd", "score_clinical"]].values[0].tolist()
+        print(f"[override] {r.symbol}: (phase, ibd, score) {before} -> {after}  [{r.drug}]")
     df["clin_ibd"] = df.clin_ibd.astype(int)
 
-    cols = ["ensembl_id", "symbol", "gen_IBD", "gen_CD", "gen_UC", "l2g_IBD", "l2g_CD", "l2g_UC",
+    cols =["ensembl_id", "symbol", "gen_IBD", "gen_CD", "gen_UC", "l2g_IBD", "l2g_CD", "l2g_UC",
             "twas_hit", "score_genetic", "clin_max_phase", "clin_ibd", "score_clinical",
             "tract_class", "tract_multiplier"]
     SCORES.mkdir(exist_ok=True)

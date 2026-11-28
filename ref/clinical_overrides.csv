@@ -1,0 +1,4 @@
+symbol,ensembl_id,clin_max_phase,clin_ibd,drug,source_note
+TNFSF15,ENSG00000181634,3,1,tulisokibart (MK-7240; anti-TL1A),"Phase 3 ATLAS-UC NCT06052059 (positive topline Jun 2026, Merck) and ARES-CD NCT06430801; OT lists the drug but does not link it to TNFSF15"
+IL6ST,ENSG00000134352,2,1,olamkicept (sgp130Fc),"Phase 2 RCT in active UC, Zhang et al. JAMA 2023;329:725 (NCT03235752); OT has no IBD indication for IL6ST"
+IL7R,ENSG00000168685,2,1,lusvertikimab (OSE-127; anti-IL-7Ra),"Phase 2 CoTikiS in moderate-severe UC (NCT04882007), primary endpoint met (OSE, ECCO 2025); OT has no drug for IL7R"
