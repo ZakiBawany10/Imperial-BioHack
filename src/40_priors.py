@@ -8,6 +8,8 @@ NOTE: Open Targets now uses MONDO IDs. The packet's EFO IDs return null:
   IBD      EFO_0003767 -> MONDO_0005265
   UC       EFO_0000729 -> MONDO_0005101
 """
+import argparse
+import gzip
 import json
 import time
 from pathlib import Path
@@ -17,6 +19,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA, REF, SCORES = ROOT / "data", ROOT / "ref", ROOT / "scores"
+SLIM = REF / "opentargets"  # committed slim extract -> --from-cache works offline
 OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
 
 DISEASES = {"CD": "MONDO_0005011", "IBD": "MONDO_0005265", "UC": "MONDO_0005101"}
@@ -82,19 +85,28 @@ def pull_associations(efo, ids, batch=2000):
     return rows
 
 
-def genetics_table(ids):
-    frames = []
-    for tag, efo in DISEASES.items():
-        rows = pull_associations(efo, ids)
+def genetics_table(ids, from_cache=False):
+    slim = SLIM / "genetics_slim.csv"
+    if from_cache:
+        long = pd.read_csv(slim)
+    else:
         recs = []
-        for r in rows:
-            dt = {x["id"]: x["score"] for x in r["datatypeScores"]}
-            ds = {x["id"]: x["score"] for x in r["datasourceScores"]}
-            recs.append({"ensembl_id": r["target"]["id"],
-                         "symbol": r["target"]["approvedSymbol"],
-                         f"gen_{tag}": dt.get("genetic_association", 0.0),
-                         f"l2g_{tag}": ds.get("gwas_credible_sets", 0.0)})
-        df = pd.DataFrame(recs)
+        for tag, efo in DISEASES.items():
+            for r in pull_associations(efo, ids):
+                dt = {x["id"]: x["score"] for x in r["datatypeScores"]}
+                ds = {x["id"]: x["score"] for x in r["datasourceScores"]}
+                recs.append({"ensembl_id": r["target"]["id"], "symbol": r["target"]["approvedSymbol"],
+                             "disease": tag, "efo": efo,
+                             "gen": dt.get("genetic_association", 0.0),
+                             "l2g": ds.get("gwas_credible_sets", 0.0)})
+        long = pd.DataFrame(recs)
+        SLIM.mkdir(parents=True, exist_ok=True)
+        long.to_csv(slim, index=False)
+    frames = []
+    for tag in DISEASES:
+        df = (long[long.disease == tag]
+              .rename(columns={"gen": f"gen_{tag}", "l2g": f"l2g_{tag}"})
+              [["ensembl_id", "symbol", f"gen_{tag}", f"l2g_{tag}"]])
         print(f"[{tag}] {len(df)} direct assoc, {(df[f'gen_{tag}'] > 0).sum()} with genetic evidence")
         frames.append(df)
     g = frames[0]
@@ -164,39 +176,74 @@ def indication_weight(dis):
     return (0.7 if IMMUNE_TA in tas else 0.4), False
 
 
-def clinical_and_tract(universe):
+def build_slim_targets(p1, p2):
+    """Raw OT target JSON (~240 MB) -> slim dict keeping only what scoring uses (few MB).
+    targets: {id: {tract:[[modality,label]] (true only), classes:[], locs:[],
+                   stages:[stage strings: row-level + reports with unmapped disease],
+                   pairs:[[stage, disease_id]] (deduped)}}
+    diseases: {disease_id: [name, [therapeutic area ids]]}"""
+    targets, diseases = {}, {}
+    for t in p1:
+        stages = {row["maxClinicalStage"] for row in t["drugAndClinicalCandidates"]["rows"]}
+        pairs = set()
+        for row in (p2.get(t["id"]) or {"drugAndClinicalCandidates": {"rows": []}})["drugAndClinicalCandidates"]["rows"]:
+            for rep in row["clinicalReports"]:
+                for d in rep["diseases"]:
+                    dis = d["disease"]
+                    if dis is None:
+                        stages.add(rep["clinicalStage"])
+                        continue
+                    pairs.add((rep["clinicalStage"], dis["id"]))
+                    diseases[dis["id"]] = [dis.get("name") or "",
+                                           [x["id"] for x in dis.get("therapeuticAreas") or []]]
+        targets[t["id"]] = {
+            "tract": sorted([x["modality"], x["label"]] for x in t["tractability"] if x["value"]),
+            "classes": [c["label"] for c in t["targetClass"]],
+            "locs": [x["location"] or "" for x in t["subcellularLocations"]],
+            "stages": sorted(s for s in stages if s is not None),
+            "pairs": sorted([s, d] for s, d in pairs if s is not None),
+        }
+    return {"targets": targets, "diseases": diseases}
+
+
+def load_or_build_slim(universe, from_cache):
+    f = SLIM / "targets_slim.json.gz"
+    if from_cache:
+        return json.loads(gzip.decompress(f.read_bytes()))
     ids = universe["ensembl_id"].tolist()
     p1 = batched_pull(TARGET_Q, ids, 500, "targets")
     drugged = [t["id"] for t in p1 if t["drugAndClinicalCandidates"]["count"] > 0]
     print(f"[clinical] {len(drugged)} targets with drugs/candidates")
     p2 = {t["id"]: t for t in batched_pull(REPORT_Q, drugged, 10, "reports")}
+    slim = build_slim_targets(p1, p2)
+    SLIM.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(gzip.compress(json.dumps(slim, sort_keys=True).encode(), mtime=0))
+    return slim
+
+
+def clinical_and_tract(universe, from_cache=False):
+    slim = load_or_build_slim(universe, from_cache)
+    D = slim["diseases"]
 
     recs = []
-    for t in p1:
+    for tid, t in slim["targets"].items():
         # ---- clinical: (stage, weight) per drug x indication pair
-        pairs = []
-        for row in t["drugAndClinicalCandidates"]["rows"]:
-            pairs.append((STAGE.get(row["maxClinicalStage"], 0), None))  # max phase, any indication
-        for row in (p2.get(t["id"]) or {"drugAndClinicalCandidates": {"rows": []}})["drugAndClinicalCandidates"]["rows"]:
-            for rep in row["clinicalReports"]:
-                st = STAGE.get(rep["clinicalStage"], 0)
-                for d in rep["diseases"]:
-                    pairs.append((st, d["disease"]))
-        max_phase = max([p for p, _ in pairs], default=0)
+        all_stages = [STAGE.get(s, 0) for s in t["stages"]] + [STAGE.get(s, 0) for s, _ in t["pairs"]]
+        max_phase = max(all_stages, default=0)
         clin_ibd, score = 0, 0.0
-        for st, dis in pairs:
-            if dis is None:
-                continue
-            w, is_ibd = indication_weight(dis)
+        for s, did in t["pairs"]:
+            st = STAGE.get(s, 0)
+            name, tas = D[did]
+            w, is_ibd = indication_weight({"name": name, "therapeuticAreas": [{"id": x} for x in tas]})
             if is_ibd and st > 0:
                 clin_ibd = 1
             score = max(score, st / 4 * w)
 
         # ---- tractability
-        tract = [x for x in t["tractability"] if x["value"]]
-        ab = any(x["modality"] == "AB" for x in tract)
-        classes = " | ".join(c["label"].lower() for c in t["targetClass"])
-        loc_list = [(x["location"] or "").lower().strip() for x in t["subcellularLocations"]]
+        tract = t["tract"]
+        ab = any(m == "AB" for m, _ in tract)
+        classes = " | ".join(c.lower() for c in t["classes"])
+        loc_list = [l.lower().strip() for l in t["locs"]]
         locs = " | ".join(loc_list)
         # UniProt's generic "Membrane ; Single-pass ..." counts as surface membrane (OSMR case);
         # organelle membranes ("nuclear membrane", "golgi ... membrane") don't start with "membrane".
@@ -210,7 +257,7 @@ def clinical_and_tract(universe):
             tc = "secreted"
         else:
             tc = "other"
-        recs.append({"ensembl_id": t["id"], "clin_max_phase": max_phase, "clin_ibd": clin_ibd,
+        recs.append({"ensembl_id": tid, "clin_max_phase": max_phase, "clin_ibd": clin_ibd,
                      "score_clinical": round(score, 6), "tract_class": tc,
                      "tract_multiplier": TRACT_MULT[tc], "_classes": classes})
     return pd.DataFrame(recs)
@@ -239,11 +286,13 @@ def assert_join(left, right, key="ensembl_id", min_rate=0.9, name=""):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--from-cache", action="store_true",
+                    help="rebuild offline from ref/opentargets/ (no API, no data/ needed)")
+    args = ap.parse_args()
     universe = pd.read_csv(REF / "ot_targets.csv")[["ensembl_id", "symbol"]]
-    gen = genetics_table(universe.ensembl_id.tolist())
-    gen.to_csv(DATA / "genetics_raw.csv", index=False)
-    ct = clinical_and_tract(universe)
-    ct.to_csv(DATA / "clinical_tract_raw.csv", index=False)
+    gen = genetics_table(universe.ensembl_id.tolist(), args.from_cache)
+    ct = clinical_and_tract(universe, args.from_cache)
 
     # genes with genetic evidence must land in the protein-coding universe
     assert_join(gen[(gen.gen_CD > 0) | (gen.gen_IBD > 0)], universe, name="genetics->universe", min_rate=0.85)
