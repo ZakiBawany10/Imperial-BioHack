@@ -6,3 +6,4 @@
 19:24 | A2 top-20 review of B, A3 handover (AGENTS + LATEST) | 19:40 checklist | Q: who owns TWAS for Sub 2
 19:25 | verified submission.csv == B; D1-D7 not ours | 19:40 checklist | D-orders owner?
 19:30 | A5 direction_flags 2c2895a; clin_ibd co-medication issue found | A4 TWAS once xlsx lands | waiting on manual download
+19:44 | A4 cancelled; ref/cache; handover_B.md; clin_ibd write-up | LEFT ~20:00 | comed fix not done (approach fails; see handover s4)
