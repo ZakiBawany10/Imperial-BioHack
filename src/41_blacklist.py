@@ -67,6 +67,8 @@ print(f"blacklist: {len(removed)} Ensembl IDs")
 
 # ---------------------------------------------------------------- soft down-weight
 cache = DATA / "msigdb_hallmark_2020.csv"
+if not cache.exists() and (REF / "cache" / "msigdb_hallmark_2020.csv").exists():
+    cache = REF / "cache" / "msigdb_hallmark_2020.csv"
 if cache.exists():
     lib = pd.read_csv(cache).groupby("term").symbol.apply(list).to_dict()
 else:
