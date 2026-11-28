@@ -10,3 +10,4 @@
 23:15 | Z12 merge.py S2 (45 anchors, 0/18 co-med), Z13 tier order (AP 0.342->0.423), drugability merged | Zaki review of S2 diff; 07:00 Z15 | commit out/ S2?
 23:24 | S0 INSTRUCTIONS pushed (23341bb); FOS dropped via dissociation-IEG knockout rule; S2 committed | Z14 00:30 | none
 23:28 | Z14 Sub 2 shape + 07:00 checklist in INSTRUCTIONS; stale docs xlsx deleted | stop; Z15 07:00 | none
+23:41 | circuit 0.15 vs 0.10 test, merge.py --name/--perturbation/--circuit/--w-circuit, tier_eval path arg | Zaki picks circuit weight; fresh KO + rescale | none

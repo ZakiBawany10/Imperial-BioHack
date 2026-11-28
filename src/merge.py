@@ -223,14 +223,32 @@ def check_s2(best: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    global PERTURBATION, CIRCUIT
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-trend", action="store_true", help="move trend weight to disease")
     ap.add_argument("--variant", choices=["A", "B", "C", "S2"], help="write to out/variants/ instead")
     ap.add_argument("--order", choices=["tier", "score"], default="tier",
                     help="S2 only: order the top 100 by confidence tier (default) or by score")
+    ap.add_argument("--name", help="S2 only: build name for the outputs (default S2), e.g. S2e_circuit")
+    ap.add_argument("--perturbation", type=Path, help=f"S2 only: knockout file (default {PERTURBATION})")
+    ap.add_argument("--circuit", help=f"S2 only: circuit file (default {CIRCUIT}); 'none' = absent")
+    ap.add_argument("--w-circuit", type=float,
+                    help="S2 only: circuit weight; the difference from 0.15 goes to (or comes from) "
+                         "specificity and disease equally, so Open Targets stays at 0.50")
     args = ap.parse_args()
     s2 = args.variant == "S2"
+    if not s2 and (args.name or args.perturbation or args.circuit or args.w_circuit is not None):
+        ap.error("--name / --perturbation / --circuit / --w-circuit need --variant S2")
+    if args.perturbation:
+        PERTURBATION = args.perturbation
+    if args.circuit:
+        CIRCUIT = Path("/nonexistent") if args.circuit == "none" else Path(args.circuit)
     weights = dict(WEIGHTS_S2 if s2 else WEIGHTS)
+    if args.w_circuit is not None:
+        delta = weights["score_circuit"] - args.w_circuit
+        weights["score_circuit"] = args.w_circuit
+        weights["score_specificity"] += delta / 2
+        weights["score_disease"] += delta / 2
     if args.variant == "A":
         weights.update(score_clinical=0.25, score_specificity=0.15)
     if args.no_trend:
@@ -247,8 +265,9 @@ def main() -> None:
             best = order_by_tier(best)
     if args.variant:
         Path("out/variants").mkdir(parents=True, exist_ok=True)
-        sub = f"out/variants/submission_{args.variant}"
-        full = f"data/ranking_{args.variant}.csv"
+        tag = args.name or args.variant
+        sub = f"out/variants/submission_{tag}"
+        full = f"data/ranking_{tag}.csv"
     else:
         sub, full = "out/submission", "data/ranking_full.csv"
     best.to_csv(full, index=False)

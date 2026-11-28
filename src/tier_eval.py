@@ -2,6 +2,7 @@
 src/drugability_eval.py (imported, not modified). Membership is fixed, so only ordering moves AP.
 
     python3 src/merge.py --variant S2 && python3 src/tier_eval.py   # prints the best 15 + baselines
+    python3 src/tier_eval.py out/variants/submission_<name>_annotated.csv   # another build
 
 The winning thresholds are the TIER_* constants in src/merge.py. Re-run after Finn's channels land.
 """
@@ -9,7 +10,12 @@ import sys; sys.path.insert(0, "src")
 import pandas as pd, numpy as np
 import drugability_eval as E
 P = E.proxies()
-s1 = pd.read_csv("out/submission_annotated.csv"); s2 = pd.read_csv("out/variants/submission_S2_annotated.csv")
+import argparse
+ap = argparse.ArgumentParser()
+ap.add_argument("annotated", nargs="?", default="out/variants/submission_S2_annotated.csv")
+ap.add_argument("--out", default="/dev/null", help="write the full sweep table here")
+args = ap.parse_args()
+s1 = pd.read_csv("out/submission_annotated.csv"); s2 = pd.read_csv(args.annotated)
 s2 = s2.sort_values(["final_score", "symbol"], ascending=[False, True])  # plain score order
 rna = lambda d: (d[["score_specificity", "score_disease", "score_trend"]].sum(axis=1) > 0)
 
@@ -51,4 +57,4 @@ t = table(rows)
 pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 70)
 print(t.sort_values("mean_ap", ascending=False).head(15).to_string())
 print(t.loc[["Sub 1 (as submitted)", "S2 by score"]].to_string())
-t.to_csv(sys.argv[1] if len(sys.argv) > 1 else "/dev/null")
+t.to_csv(args.out)
