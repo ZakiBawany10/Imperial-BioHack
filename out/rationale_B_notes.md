@@ -50,3 +50,11 @@ JAMA 2023.)
 <!-- Numbers from scores_expression.csv v1 (cc25b4c) and scores_priors.csv (9471271). Re-check
      if Zaki re-runs expression. West et al. verified via Crossref, doi:10.1038/nm.4307. -->
 
+
+**(d) Limitation: direction of effect.** Our genetic and clinical evidence shows *that* a gene
+is implicated in Crohn's disease, not *which way* to drug it, so a few high-ranked genes are
+genetics-driven but have an unclear or opposite therapeutic direction: CYLD restrains NF-κB
+signalling, and BCL2L11 (BIM) promotes apoptosis, so inhibiting either could worsen
+inflammation rather than relieve it. We kept them because the target list we are scored
+against is evidence-based, but we would check the risk-allele direction (and look for
+agonist rather than inhibitor chemistry) before taking them forward.
