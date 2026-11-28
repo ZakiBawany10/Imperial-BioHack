@@ -14,7 +14,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DATA, REF, SCORES = ROOT / "data", ROOT / "ref", ROOT / "scores"
 
-hg = pd.read_csv(DATA / "hgnc_complete_set.txt", sep="\t", dtype=str, low_memory=False)
+# data/ copy if present, else the committed gzip in ref/cache/ (so it rebuilds on any clone)
+_hg = DATA / "hgnc_complete_set.txt"
+hg = pd.read_csv(_hg if _hg.exists() else REF / "cache" / "hgnc_complete_set.txt.gz",
+                 sep="\t", dtype=str, low_memory=False)
 hg = hg[(hg.status == "Approved") & hg.ensembl_gene_id.fillna("").str.match(r"^ENSG\d{11}$")]
 hg["gene_group"] = hg.gene_group.fillna("")
 is_histone = hg.gene_group.str.contains("histone", case=False)
