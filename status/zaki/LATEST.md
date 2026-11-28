@@ -1,7 +1,9 @@
 # Zaki (A, lead / data)
-Updated: 18:31
+Updated: 18:32
 
 ## Done since last update
+- Steps 2-4 noted (monocytes stay; merge priors in git at 19:15; West et al. kept).
+- Step 5: decisions.md #14 + rationale skeleton say "across donor groups", not over time (8d22c25).
 - Step 1: variants A, B, C in out/variants/ (f6ffcac). All pass check_contract. out/submission.csv unchanged.
 
 ## Variant comparison (rank; top-100 stats)
@@ -27,7 +29,7 @@ Updated: 18:31
 | **novel (phase 0)** | 48 | 47 | 21 | 48 |
 
 ## Next step
-- Step 5 (decisions line), step 6 sanity checks, then rationale v1.
+- Step 6 sanity checks, then rationale v1.
 
 ## Questions for Zaki
 1. B as written gives 269 anchors (clin_ibd = any IBD drug on the gene, phase = max over ANY
