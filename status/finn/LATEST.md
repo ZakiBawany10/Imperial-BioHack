@@ -7,7 +7,9 @@ Updated: 17:46
   Windows Smart App Control blocks anndata's compiled libs locally, so nothing heavy runs here.
 
 ## Running now / next step
-- `modal setup` waiting for Finn's browser login; then $50 spend limit, then 5-min GPU hello-world
+- Modal logged in (workspace finn-oreilly), status push works (2474a06)
+- GPU hello-world BLOCKED: Modal needs a payment method on Finn's account before any GPU job.
+  Finn adding card + $50 limit now; then rerun hello-world (5 min timeout)
 - Next: Modal volume "biohack", atlas pulled S3 -> volume, subset fibro + macro (cap 300/donor/group),
   tokenise, fine-tune Healthy vs CD_inflamed on A10G/L4 (donor split, CD_uninflamed held out)
 - Target: fine-tune running by 19:00, go/no-go 21:30
