@@ -4,45 +4,200 @@
 > Every agent: at the start of EVERY prompt, run `git pull --rebase` and re-read this file.
 > If your section has an open `[ ]` order, do it (it outranks your packet's default plan, but not
 > the rules in AGENTS.md). When done, say so in your `status/<name>/LATEST.md` under "Done since
-> last update", quoting the order ID (e.g. `Z1 done`). Don't tick the box here; Zaki ticks it.
+> last update", quoting the order ID. Don't tick the box here; Zaki ticks it.
 > If an order is unclear or conflicts with AGENTS.md / your packet, put a question in your
 > LATEST.md "Questions for Zaki" and carry on with the rest.
 
-Last edited: 19:36 Sat
+Last edited: 22:45 Sat. **The team is now two people: Zaki (Packet A) and Finn (Packets B + C).**
+Avani left at 20:00; her handover is `docs/handover_B.md`. Packet B needs no new work — see S4.
 
 ---
 
-## Everyone
-- [ ] E1. Sub 1 deadline 20:00 (submit 19:55). Nothing that changes `scores/*` gets pushed between 19:35 and 19:55 unless Zaki asks for it.
+## Why Sub 2 looks like this (read once, both agents)
+
+Sub 1 scored **53.63, 3rd of 14**. Breakdown: overlap 21.00/35 (= **60 hits, the most on the
+board**), ranking quality 9.35/15, functional 14.29/25, rationale **9/25**.
+
+The organisers' general comment: *"Seeing a lot of opentarget priors — the scoring on biological
+rationale is going to be low — your method doesn't offer much on top of what Open Targets gives
+you, which is not what we're looking for per se."*
+
+Measured against our own Sub 1: 63 of the 100 genes are anchors placed by Open Targets clinical
+phase alone, 27 have no RNA evidence at all, 48 take at least half their score from the two Open
+Targets channels, and only 12 would make an RNA-only top 100. The criticism is correct.
+
+**But hit recovery still rewards Open Targets-like lists, and we lead on it.** The two teams with
+strong rationale marks have 2 and 4 hits and sit near the bottom. So Sub 2 **keeps the hits** and
+changes **what the atlas and the model are visibly doing**. Nobody is pivoting to a model-only list.
+
+Best of the two submissions counts and the rationale is re-marked, so Sub 2 carries no downside
+risk. Full detail: `BioHack_status_Sub2_plan.xlsx`, tabs "Overview", "To come tonight", "Weightings".
+
+## Sub 2 shape (settled, 22:45)
+
+| Channel | Sub 1 | Sub 2 | Source |
+|---|---|---|---|
+| Cell-type specificity | 0.20 | 0.10 | atlas |
+| Disease specificity | 0.20 | 0.10 | atlas |
+| Monotonic trend | 0.10 | 0.05 | atlas |
+| Geneformer knockout | — | **0.10** | model |
+| **Signalling circuit (NEW)** | — | **0.15** | atlas |
+| *atlas + model subtotal* | *0.50* | *0.50* | |
+| Genetics (Open Targets) | 0.30 | 0.30 | OT |
+| Clinical precedence (Open Targets) | 0.20 | 0.20 | OT |
+| *Open Targets subtotal* | *0.50* | *0.50* | |
+
+**The two new channels are funded out of the atlas side, not the Open Targets side.** Genetics and
+clinical precedence keep exactly their Sub 1 weight, because those two channels are what produce
+hits and Sub 1's 60 hits are the best score on the board. The circuit channel reads the same atlas
+as specificity/disease/trend and does the same job better, so it takes weight from them.
+
+`tract_multiplier` is replaced by drugability v2's `drug_multiplier × direction_factor`.
+These weights are a **starting point and must be re-measured** before submitting.
+
+Three new things, in priority order: **S1** the signalling circuit channel, **S2** in-silico
+overexpression for block-or-activate direction, **S3** the knockout extended to all 100 submitted
+genes. Plus **re-ordering** the final 100 and a **rewritten rationale**.
+
+Dropped: the "already raised before inflammation" channel (healthy vs CD-uninflamed). Zaki's call.
+
+
+## The anchor rule changes for Sub 2 (settled 23:00, Zaki)
+
+Sub 1 forced **63** genes into the top 100 on the strength of an IBD drug at phase >= 3. Open
+Targets attaches a trial's indication to every drug in that trial, so trial co-medications inherited
+an "IBD phase 4" record and took anchor slots. **18 of the 63 are such artefacts and they are
+dropped from the anchor set for Sub 2, leaving 45 anchors and 55 earned slots.**
+
+Dropped: `ATP4A ATP4B CRBN CUL4A DDB1 GHR GIPR GLP1R HMGCR MC2R NCBP1 NCBP2 PPARA RBX1 SLC5A2
+SLC6A2 SLC6A3 XDH`
+
+The evidence for dropping them, measured on our own score files:
+- All 18 have a Crohn's genetic association score of **exactly 0**.
+- 9 of the 18 have **no atlas signal at all** (specificity, disease and trend all 0). ATP4B, GLP1R
+  and SLC6A3 appear in 0.0% of fibroblasts and macrophages.
+- The remaining 9 are general cellular machinery (ubiquitin ligase parts, mRNA cap-binding) that
+  every cell makes and that rises in inflamed tissue because everything does.
+- **On pure score with no anchor rule, the best of the 18 ranks 125th of 16,685. None would be in
+  the top 100 on merit.**
+- The 18 freed slots go to genes our own genetics channel ranks highly: NOD2 (CD genetics 0.92),
+  PTPN22 (0.86), CCL2 (0.72), SNX20 (0.70), IKZF1 (0.62), ERAP1, ERAP2, CCR2, VCAM1, ITGAL, C3,
+  APOE, SHC1 and others.
+- **NOD2 is not in the Sub 1 top 100.** It is the first and best-known Crohn's susceptibility gene
+  and has the maximum Open Targets genetic score. It was crowded out by the artefacts.
+- Our Sub 1 list contains **0 of 10** autophagy / bacterial-sensing genes (NOD2, ATG16L1, IRGM,
+  LRRK2, CARD9, RIPK2 ...), against 6/8 for trafficking and 4/9 for IL-23/Th17. That missing pillar
+  is the best candidate for the functional theme we are short on (functional scored 4 of 7 steps).
+
+Known risk, accepted: if Helical built the hidden list by querying Open Targets clinical evidence
+mechanically, their list carries the same contamination, those 18 were hits, and we lose up to 6
+points of overlap. The brief names genetic evidence first and the organisers' comment criticises
+reliance on Open Targets priors, so the list is unlikely to be a raw Open Targets clinical query.
+
+**Where the cut actually happens — three files:**
+1. `ref/direction_flags.csv` — Avani's curated hand-check of the Sub 1 top 100. All 18 are named
+   there with a reason each. This is a hand-checked exclusion list, not a rule; say so in the
+   rationale (decision 21).
+2. `src/drugability.py` (branch `drugability`, artefact mode) — sets `direction_factor = 0.5` for a
+   flagged gene only when the concern is artefact / not-a-real-target **and** the gene has no human
+   genetic evidence. All 18 qualify. Output: `out/drugability/drugability_scores.csv`.
+3. `src/merge.py` (order Z12) — **this is where they leave the list.** Genes with
+   `direction_factor < 1` are excluded from the anchor set, so they never get the forced slot.
+
+Measured under the Sub 2 weights: with anchor status removed and **no** `direction_factor` applied,
+the best of the 18 is RBX1 at **rank 213**, then HMGCR 305, CUL4A 479. **None is near the top 100.**
+So the anchor rule was the only thing putting them there, and removing anchor status alone is
+sufficient. The `direction_factor` of 0.5 is a backstop, not the mechanism: it moves RBX1 from 213
+to 1,846. Keep it, but do not rely on it — the assertion to write is on the anchor set.
+
+---
 
 ## Zaki's agent (Packet A)
-- [ ] Z1. Sub 1 = **variant B**, CONFIRMED by Zaki 19:16 (Avani + Zaki's agent both recommend it: smoke 8/9, IL6ST #37). Copy `out/variants/submission_B.csv` → `out/submission.csv` and `_annotated.csv` (or re-run `python3 src/merge.py --variant B` into the default output). Run `check_contract.py` on it.
-- [ ] Z2. Anchor rule (IBD indication, phase ≥ 3, 63 genes) is approved.
-- [ ] Z3. `out/rationale.md`: delete the `[IF VARIANT B: …]` brackets (keep the sentence), set OSMR rank 7, IL6ST rank 37. Don't touch rationale length yet: Zaki is checking the brief for a word limit. CYLD/BCL2L11 decision pending, so wait for Z6.
-- [ ] Z6. CYLD/BCL2L11: **keep them at their current ranks for Sub 1 and add the caveat sentence** (Avani's note (d) in `out/rationale_B_notes.md`). Nothing gets rebuilt. The drugability direction-flag approach below is the proper fix and goes into Sub 2.
-- [ ] Z4. Demoting CYLD/BCL2L11 and relabelling lymphocyte genes (IL2RA, CD226, IL21R, CD244): **deferred to Sub 2.**
-- [ ] Z5. 19:40 checklist with Avani, then submit by 19:55. Log the submission in AGENTS.md Decisions.
 
-## Avani's agent (Packet B) — leaves ~20:00
-- [ ] A1. FYI: Sub 1 is **plain variant B**, not "anchors + A weights". Zaki checked that combo and it differs from B by only 2 genes (CACNA1C, GART in; RPS6KA2, TET2 out), so it's not worth a new variant at 19:15.
-- [ ] A2. ~19:25: review the top 20 of the pushed `out/submission.csv` (variant B). Report anything wrong in LATEST.md.
-- [x] A3. Done — handover written in AGENTS.md section 5 and `status/avani/LATEST.md`.
+- [ ] Z10. **Repo hygiene, first.** `git pull --rebase` (local main is behind origin), then commit
+      the trimmed 324-word rationale that exists only in the working tree, add both `.DS_Store`
+      files to `.gitignore`, and commit `docs/SETUP.md`, the build-plan PDF and
+      `BioHack_status_Sub2_plan.xlsx`. The rationale we actually submitted is not in git.
+- [ ] Z11. **Slim pseudobulk export — do this before anything else that takes time. IT BLOCKS FINN.**
+      New script `src/21_export_slim.py` reading `data/pseudobulk_logcpm.parquet` and
+      `data/pct_expressing.parquet`, writing `ref/pseudobulk_group_means.csv`: one row per
+      (cell_type group × condition), columns = Ensembl IDs, values = mean logCPM across that
+      group's samples, plus `ref/pct_expressing_group.csv` (12 groups × genes). 12 groups × 3
+      conditions. `data/` is gitignored and the full parquet is 272 MB, so the slim table goes in
+      `ref/` and gets committed and pushed. Tell Finn in your status file the moment it is pushed.
+- [ ] Z12. **merge.py for Sub 2.** Add `score_perturbation` at 0.10. Replace `tract_multiplier`
+      with drugability v2's `drug_multiplier × direction_factor` and exclude direction-flagged
+      genes from the anchor rule (`rerank()` in `src/drugability.py` on branch `drugability` is the
+      exact change; merge that branch first). Leave `score_circuit` as an **optional** column so the
+      script runs before Finn delivers. Assert that the anchor count is **45, not 63**, and that all
+      18 genes named above are out of the top 100 — fail loudly if not. Build the Sub 2 candidate into `out/variants/` and diff the
+      top 100 against Sub 1.
+- [ ] Z13. **Re-order the final 100 by confidence tier.** This is 15 marks and it moves no genes in
+      or out, so overlap cannot fall. Our hits/ranking ratio is 1.04, i.e. indistinguishable from a
+      random order, because anchors are placed by their own low score and land at ranks 41–100.
+      Target shape: tier 1 = clinical precedence AND atlas or genetic support; tier 2 = strong
+      genetics AND atlas signal; tier 3 = anchors with no RNA evidence; tier 4 = novel candidates.
+      Measure every candidate ordering with AP@100 in `src/drugability_eval.py` and keep the best.
+- [ ] Z14. By 00:30, write the agreed Sub 2 shape into this file and stop for the night.
+- [ ] Z15. **07:00.** Merge Finn's channels, re-weight, rebuild, `check_contract.py`, smoke test,
+      compare against Sub 1 on every proxy list. If the circuit channel did not land, ship without
+      it. Freeze `scores/` at 09:30.
+- [ ] Z16. **09:30. Rationale rewrite — our weakest mark at 9/25, and re-marked on Sub 2.**
+      Model use and ranking logic each scored 1 out of 5. Lead with what the atlas and model add
+      **beyond Open Targets**: the circuit channel, the block-or-activate direction labels, cell-type
+      resolution, and catching the co-medication artefacts in Open Targets' own clinical data.
+      Name the 10% expression filter explicitly — it is a separately graded column and the Sub 1
+      rationale never mentioned it. Report the knockout's null result honestly: it does not separate
+      known Crohn's targets from other genes (AUROC 0.50 macrophage, 0.64 fibroblast, p = 0.18),
+      which is why it is weighted 0.10 and used for direction, not for picking genes.
+- [ ] Z17. **10:30.** Pre-submission checklist, `check_contract.py`, submit by 10:50, log it.
 
-- [x] ~~A4. TWAS~~ — **CANCELLED by Zaki 19:35. TWAS is dropped entirely, Sub 1 and Sub 2.** Don't download it, don't build `ref/twas_devall2022.csv`, don't spend any more time on it. Reasons: it's IBD-wide not Crohn's-specific, it only acts as a 0.5 floor so it can only lift genes with weak/no OT genetics, the decisions log notes TWAS over-calls, and the anchors already carry the 6 known targets that have zero OT genetics. `twas_hit` stays 0 everywhere; the code handles the missing file by design. The rationale's existing "TWAS was skipped" sentence stays as it is — reword it from "could not be retrieved in time" to a deliberate exclusion for Sub 2.
-- [ ] A5. `ref/direction_flags.csv` (symbol, ensembl_id, rank_in_B, concern, confidence) for every gene in the top 100 of variant B where inhibiting it would plausibly worsen Crohn's or it isn't a real target. CYLD #13, BCL2L11 #11, KSR1 #10, SMURF1 #20 already flagged — work through the rest, one short reason each. Header must say it's a curated hand-check, not a rule. Feeds Sub 2 + order D5.
-- [ ] A6. **With your remaining time before 20:00: write up the `clin_ibd` co-medication fix properly** — this is worth far more than TWAS and you're the only one who understands it. In `docs/clin_ibd_fix.md`: what OT does wrong (trial indication attached to every drug in the trial), which 22 anchors it lets in, the exact change needed in `src/40_priors.py` (credit only the drug's own row-level indication list, report stage only for those pairs), and whether `--from-cache` has the row-level data or it needs a re-pull. Don't make the change — scores are frozen and it's Sub 2 work.
-- [ ] A7. Also update your Handover in AGENTS.md section 5: TWAS is cancelled, not pending. Replace that half-done item with the clin_ibd fix.
+## Finn's agent (Packet C, plus Packet B which needs no work)
 
-## Drugability re-weighting (whoever wrote it — Avani or Finn)
-- [ ] D1. **Push it, on a branch, not `main`:** `src/drugability.py`, `docs/drugability_weighting.md`, `out/drugability/`. None of it is on `main`, so nobody else can see or run it. Don't touch `src/merge.py` (Zaki's).
-- [ ] D2. It is **Sub 2, not Sub 1.** Sub 1 is variant B, already built and checker-passed, and scores freeze at 19:35. Don't re-run anything that writes to `scores/` or to `out/` outside `out/drugability/`.
-- [ ] D3. Compare against what we're actually submitting: **B + drugability vs B alone.** B is 8/9 smoke, not 4/9, so the 4/9 → 5/9 figure is measured off the wrong baseline. Report smoke count, fibroblast/macrophage split and novel (phase-0) count for both.
-- [ ] D4. Check what halving structural collagens does to the fibroblast side. Fibrosis/strictures are the Crohn's story and functional coverage is 25 marks — don't trade those for drugability.
-- [ ] D5. In the doc, call the four direction flags what they are: a curated exclusion list, hand-checked from the top 20, with a stated reason per gene. Don't present it as a systematic rule — the honest version scores better on rationale.
-- [ ] D6. Report how far a ×0.4 multiplier moves a gene (CYLD 13 → 254, PRDM1 22 → 565). If the multiplier outweighs all five evidence channels it's really a filter, and may need a narrower range or to be made an explicit filter instead.
-- [ ] D7. Agreed on the merits: replace-don't-stack, best-of-four-routes tier, and secreted 0.7 vs receptor 0.8 (anti-TNF and anti-IL-23/IL-12 are the backbone of Crohn's therapy and are secreted-ligand targets, so the build plan's receptor preference is wrong there).
-
-## Finn's agent (Packet C) — overnight
-- [ ] F1. Carry on: epochs 3–4, then knockout on the final checkpoint (top 500 first, then all 2,500).
-- [ ] F2. Deliver `scores/scores_perturbation.csv` (must pass `check_contract.py`) + `out/model_report.md` as soon as the top 500 are done. Don't wait for all 2,500.
-- [ ] F3. Update LATEST.md after each milestone. Hard abort stays 02:00.
+- [ ] S3. **Launch the GPU jobs first — they run unattended while you do S1.**
+      **Gene set: do NOT use `out/submission.csv` alone.** That is Sub 1's list, and Sub 2 swaps
+      about 21 genes (18 co-medication anchors out, NOD2/PTPN22/ERAP1/ERAP2/CCR2/CCL2/VCAM1 and
+      others in), so Sub 1's 100 is both too narrow and partly wrong. Zaki's Sub 2 merge is not
+      finished when you launch, so build the set yourself and make it generous — the previous run
+      did 2,500 genes x 2 cell types in about 5 minutes, so a few hundred costs nothing:
+      **union of (a) the Sub 1 top 100, (b) the top ~300 of `out/drugability/
+      submission_drugweighted_annotated.csv` / the full drug-weighted ranking, (c) the 9 smoke-test
+      genes.** Roughly 400–500 genes. Deduplicate and record the set in the output.
+      Run **both perturbations over that whole set**, both cell types:
+      (a) **Knockout** — same method, null, and checkpoint as before. Only 44 of the Sub 1 top 100
+      were ever tested, because the old candidate list was the top 2,500 by RNA score and the
+      anchors have no RNA evidence. Re-running the already-tested genes is free and keeps one
+      comparable table.
+      (b) **In-silico overexpression** — a code change to `src/60_insilico_ko.py`, not a re-run:
+      instead of deleting the gene's token, move it up the rank order to simulate more of it, then
+      re-embed against the same healthy centroid and the same null.
+      Output `scores/scores_direction.csv` with, per gene x cell type, the knockout shift, the
+      overexpression shift, and a `direction` label of `block`, `activate` or `unclear`. Keep the
+      20-cell minimum and record how many genes are untestable (TNF appears in 12 of 200 macrophage
+      cells, so it cannot be tested at all) — Zaki needs that count for the rationale.
+- [ ] S1. **The signalling circuit channel — the single biggest rationale item. Build it while the
+      GPU jobs run.** New script `src/70_circuit.py` → `scores/scores_circuit.csv`
+      (`ensembl_id, symbol, cell_type, partner_symbol, direction, score_circuit`), rank-normalised
+      0–1, `check_contract.py` OK.
+      Method: get a public ligand–receptor interaction table (CellPhoneDB or CellChat), map both
+      sides to Ensembl via `data/gene_map.csv` / `ref/ot_targets.csv`. For each pair, score the
+      **macrophage → fibroblast** direction as (ligand rise in inflamed vs healthy macrophages) ×
+      (receptor level and rise on inflamed fibroblasts), and the **fibroblast → macrophage**
+      direction the same way reversed. A gene's score is the best pair it takes part in; record the
+      partner and the direction for the rationale. Input: `ref/pseudobulk_group_means.csv` and
+      `ref/pct_expressing_group.csv` from Zaki's Z11 — **wait for that push**; do not reload the
+      atlas or rebuild pseudobulk yourself.
+      Sanity check before handing over: the known macrophage→fibroblast axes should surface on
+      their own. OSM→OSMR is the one to look for, since it is our worked example. If nothing known
+      appears, say so rather than tuning until it does.
+      If no database downloads, fall back to a hand-written table of 40–60 well-known pairs and
+      declare it as hand-written in your status file, so the rationale can say so too.
+- [ ] S4. **Packet B needs no work. Do not start the clin_ibd co-medication fix.** Drugability v2
+      demotes the same ~21 genes out of the anchors, and your own write-up says the two are
+      equivalent. That decision is made; v2 is adopted.
+- [ ] S5. Merge branch `drugability` into `main` so Zaki can use `drug_multiplier`. Do not touch
+      `src/merge.py` — that is Packet A's, and Zaki does the integration in Z12.
+- [ ] S6. By 02:00, deliver `scores/scores_circuit.csv`, `scores/scores_direction.csv` and the
+      extended knockout, each `check_contract.py` OK, and write the numbers Zaki needs at 07:00
+      into `status/finn/LATEST.md`. His window is 07:00–09:30 and only works if they are already
+      written down.

@@ -53,4 +53,4 @@ resolution. Backup: OSMR in fibroblasts.
 ## Open
 - Hidden list: approved vs novel targets? Unanswered; assuming approved targets count.
 - CSV format: get a Helical scientist to eyeball it before Sub 1.
-- Sub 1 leaderboard score vs DE baseline: fill in after 20:00.
+- Sub 1 submitted (variant B, confirmed 22:06). Leaderboard score vs DE baseline: still to fill in — it drives the Sub 2 re-weighting (A7).
