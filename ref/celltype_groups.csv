@@ -1,0 +1,58 @@
+group,category,label,n_cells
+b_cell,B cell,B cells,5742
+b_cell,B cell,B cells activated,2433
+b_cell,B cell,B cells germinal centre/plasmablasts,5492
+b_cell,B cell,B cells memory FCRL2+,5742
+b_cell,B cell,B cells naive,5742
+endothelial,Mesenchymal,Endothelial cells,1864
+enterocyte,Enterocyte,Enterocytes BEST4+,3018
+enterocyte,Enterocyte,Enterocytes bottom villus IFI27-hi,4155
+enterocyte,Enterocyte,Enterocytes bottom villus IFI27-lo,5742
+enterocyte,Enterocyte,Enterocytes mid villus ALDOB+,5742
+enterocyte,Enterocyte,Enterocytes mid villus IFI27-hi,3805
+enterocyte,Enterocyte,Enterocytes mid villus IFI27-lo,4115
+enterocyte,Enterocyte,Enterocytes precursor crypt KRT20+,5742
+enterocyte,Enterocyte,Enterocytes precursor crypt KRT20++,5742
+enterocyte,Enterocyte,Enterocytes progenitor crypt GPX2+,5177
+enterocyte,Enterocyte,Enterocytes progenitor crypt OLFM4-hi,5742
+enterocyte,Enterocyte,Enterocytes progenitor crypt OLFM4-lo,5742
+enterocyte,Enterocyte,Enterocytes top villus,4826
+fibroblast,Mesenchymal,Fibroblasts,7738
+macrophage,Myeloid,Macrophages CCL3/4+ CXCL9/10+,2373
+macrophage,Myeloid,Macrophages CD163-hi,11336
+macrophage,Myeloid,Macrophages CD163-lo,20343
+macrophage,Myeloid,Macrophages ITGA4+,12298
+monocyte,Myeloid,Monocytes S100A8/9+,12496
+monocyte,Myeloid,Monocytes SOD2+,2421
+other_myeloid,Myeloid,Mast cells,5646
+other_myeloid,Myeloid,cDC1,5742
+other_myeloid,Myeloid,pDCs/cDC2,201
+pericyte,Mesenchymal,Pericyte cells,1684
+plasma_cell,Plasma B cell,Plasma B cell XBP1/CD38+,5742
+plasma_cell,Plasma B cell,Plasma B cell XBP1/CD38++,5742
+plasma_cell,Plasma B cell,Plasma B cell XBP1/CD38+++,168
+plasma_cell,Plasma B cell,Plasma B cell XBP1/CD38++++,1325
+secretory,Secretory,Enterochromaffin cells,1751
+secretory,Secretory,Enteroendocrine cells,4410
+secretory,Secretory,Goblet cells BCAS1+,5742
+secretory,Secretory,Goblet cells bottom villus,5742
+secretory,Secretory,Goblet cells crypt MKI67+,3775
+secretory,Secretory,Goblet cells mid villus,5742
+secretory,Secretory,Goblet cells top villus,5742
+secretory,Secretory,Tuft cells,5003
+stem_cell,Stem cell,Stem cells MKI67+,5742
+stem_cell,Stem cell,Stem cells OLFM4+,558
+stem_cell,Stem cell,Stem cells OLFM4+ LGR5+,5742
+t_cell,T cell,ILCs,2499
+t_cell,T cell,T cells CD4+ LEF1+,3838
+t_cell,T cell,T cells CD4+ PASK+,5742
+t_cell,T cell,T cells CD4+ Treg,5743
+t_cell,T cell,T cells CD4+ memory,5742
+t_cell,T cell,T cells CD4+ memory CXCR6+,5742
+t_cell,T cell,T cells CD4+ naive,5742
+t_cell,T cell,T cells CD4- CD8-,5742
+t_cell,T cell,T cells CD4- CD8-lo,5742
+t_cell,T cell,T cells CD8+ GZMK+,4475
+t_cell,T cell,T cells CD8+ TRGC2+,5742
+t_cell,T cell,T cells CD8+ tissue-resident,5742
+t_cell,T cell,T cells gd,5742
