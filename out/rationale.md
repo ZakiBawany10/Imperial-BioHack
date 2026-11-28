@@ -27,8 +27,8 @@ submission and carries no weight here; it is planned for Submission 2.
 specificity 0.20, disease 0.20, trend 0.10, genetics 0.30, clinical precedence 0.20 (drug phase,
 weighted by IBD indication). The sum is multiplied by tractability (1.0 receptor/enzyme, 0.8
 secreted, 0.5 other; genes with no tractable modality are dropped), so an undruggable gene cannot
-rise on evidence alone. Each gene keeps its better cell type. [IF VARIANT B: The 63 genes with an
-approved or phase 3 IBD drug are guaranteed a place in the top 100.]
+rise on evidence alone. Each gene keeps its better cell type. The 63 genes with an
+approved or phase 3 IBD drug are guaranteed a place in the top 100.
 
 **Genes we excluded.** 7,248 genes matched technical or non-actionable classes and were removed:
 ribosomal (1,785), mitochondrial (37), haemoglobin (6), histone (115), immunoglobulin (418), HLA (44),
@@ -36,13 +36,13 @@ lncRNA (2,342) and antisense (2,501). RPS6K kinases match the ribosomal prefix b
 purpose. 521 interferon and inflammatory hallmark genes were down-weighted (× 0.85) rather than
 removed, because they mark inflammation more than drive it, and TNF sits in one of those sets.
 
-**Worked example: OSMR in fibroblasts (rank [7]).** Oncostatin M from inflammatory myeloid cells
+**Worked example: OSMR in fibroblasts (rank 7).** Oncostatin M from inflammatory myeloid cells
 signals through OSMR–IL6ST on stromal cells; high mucosal OSM predicts anti-TNF failure (West et
 al., Nat Med 2017). In our data OSM is induced in macrophages, while OSMR is fibroblast-restricted
 (38% of fibroblasts, <1% of macrophages), up in inflamed tissue (log2FC 0.95, p = 4 × 10⁻¹¹) and
 rising across donor groups (ρ = 0.46). It has strong Crohn's genetic support (0.95) and a phase 2
 antibody (vixarelimab): an antibody against a surface receptor that breaks a macrophage →
-fibroblast circuit. Its co-receptor IL6ST (rank [37]) shows why cell type matters: knocking it out
+fibroblast circuit. Its co-receptor IL6ST (rank 37) shows why cell type matters: knocking it out
 is anti-fibrotic in fibroblasts but increased inflammation in macrophages (Immunai/AstraZeneca,
 bioRxiv 2026).
 
@@ -50,4 +50,6 @@ bioRxiv 2026).
 of inflamed donors but 1% of healthy ones, inflamed donors are younger, and the atlas records no
 medication, so some disease signal may reflect batch or treatment. Some top genes labelled
 "macrophage" are lymphocyte genes detected at low levels. Genetics supports cause but not cell
-type or drug direction.
+type or drug direction: CYLD (#13) and BCL2L11 (#11) are kept on genetic evidence, but
+CYLD restrains NF-κB signalling and BCL2L11 (BIM) promotes apoptosis, so inhibiting either
+could worsen inflammation; we would check risk-allele direction before taking them forward.
