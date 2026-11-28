@@ -1,4 +1,4 @@
-Updated: 17:46
+Updated: 18:05
 
 ## Done since last update
 - Local setup on Finn's laptop: git, Python 3.11, .venv with requirements + modal 1.6.4
@@ -8,8 +8,8 @@ Updated: 17:46
 
 ## Running now / next step
 - Modal logged in (workspace finn-oreilly), status push works (2474a06)
-- GPU hello-world BLOCKED: Modal needs a payment method on Finn's account before any GPU job.
-  Finn adding card + $50 limit now; then rerun hello-world (5 min timeout)
+- Modal billing sorted: card linked, $200 credits on account, $50 spend limit set. Spend so far $0.00.
+- Now: GPU hello-world (5 min timeout), then atlas -> Modal volume "biohack"
 - Next: Modal volume "biohack", atlas pulled S3 -> volume, subset fibro + macro (cap 300/donor/group),
   tokenise, fine-tune Healthy vs CD_inflamed on A10G/L4 (donor split, CD_uninflamed held out)
 - Target: fine-tune running by 19:00, go/no-go 21:30
