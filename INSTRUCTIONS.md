@@ -8,7 +8,7 @@
 > If an order is unclear or conflicts with AGENTS.md / your packet, put a question in your
 > LATEST.md "Questions for Zaki" and carry on with the rest.
 
-Last edited: 19:15 Sat
+Last edited: 19:17 Sat
 
 ---
 
@@ -16,9 +16,10 @@ Last edited: 19:15 Sat
 - [ ] E1. Sub 1 deadline 20:00 (submit 19:55). Nothing that changes `scores/*` gets pushed between 19:35 and 19:55 unless Zaki asks for it.
 
 ## Zaki's agent (Packet A)
-- [ ] Z1. Sub 1 = **variant B** (Avani + Zaki's agent both recommend it: smoke 8/9, IL6ST #37). Copy `out/variants/submission_B.csv` → `out/submission.csv` and `_annotated.csv` (or re-run `python3 src/merge.py --variant B` into the default output). Run `check_contract.py` on it.
+- [ ] Z1. Sub 1 = **variant B**, CONFIRMED by Zaki 19:16 (Avani + Zaki's agent both recommend it: smoke 8/9, IL6ST #37). Copy `out/variants/submission_B.csv` → `out/submission.csv` and `_annotated.csv` (or re-run `python3 src/merge.py --variant B` into the default output). Run `check_contract.py` on it.
 - [ ] Z2. Anchor rule (IBD indication, phase ≥ 3, 63 genes) is approved.
-- [ ] Z3. `out/rationale.md`: delete the `[IF VARIANT B: …]` brackets (keep the sentence), set OSMR rank 7, IL6ST rank 37. Add one sentence saying CYLD (#13) and BCL2L11 (#11) are kept on genetics but the drug direction is unclear (Avani's note (d)).
+- [ ] Z3. `out/rationale.md`: delete the `[IF VARIANT B: …]` brackets (keep the sentence), set OSMR rank 7, IL6ST rank 37. Don't touch rationale length yet: Zaki is checking the brief for a word limit. CYLD/BCL2L11 decision pending, so wait for Z6.
+- [ ] Z6. (pending, Zaki to fill in) CYLD/BCL2L11: keep + caveat, or drop.
 - [ ] Z4. Demoting CYLD/BCL2L11 and relabelling lymphocyte genes (IL2RA, CD226, IL21R, CD244): **deferred to Sub 2.**
 - [ ] Z5. 19:40 checklist with Avani, then submit by 19:55. Log the submission in AGENTS.md Decisions.
 

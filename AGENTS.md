@@ -50,7 +50,7 @@
 | Person | Area | Agent(s) they use |
 |---|---|---|
 | Zaki (lead) | Packet A: recon, gene map, pseudobulk, expression scores, merge, submissions, rationale | Claude Code |
-| Finn | Packet C: Modal / Geneformer fine-tune + in-silico knockout | <TODO> |
+| Finn | Packet C: Modal / Geneformer fine-tune + in-silico knockout | Claude Code |
 | Avani | Packet B: Open Targets genetics, clinical precedence, tractability, blacklist, rationale notes (leaves ~20:00 Sat) | Claude Code |
 
 ## 4. Shared interfaces (the contracts between our parts)
