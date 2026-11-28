@@ -1,0 +1,54 @@
+"""Z13: sweep confidence-tier orderings of the S2 top 100, scored by AP@100 on the proxy lists in
+src/drugability_eval.py (imported, not modified). Membership is fixed, so only ordering moves AP.
+
+    python3 src/merge.py --variant S2 && python3 src/tier_eval.py   # prints the best 15 + baselines
+
+The winning thresholds are the TIER_* constants in src/merge.py. Re-run after Finn's channels land.
+"""
+import sys; sys.path.insert(0, "src")
+import pandas as pd, numpy as np
+import drugability_eval as E
+P = E.proxies()
+s1 = pd.read_csv("out/submission_annotated.csv"); s2 = pd.read_csv("out/variants/submission_S2_annotated.csv")
+s2 = s2.sort_values(["final_score", "symbol"], ascending=[False, True])  # plain score order
+rna = lambda d: (d[["score_specificity", "score_disease", "score_trend"]].sum(axis=1) > 0)
+
+def table(rows):
+    df = pd.DataFrame(rows).set_index("order")
+    ap = [c for c in df if c.endswith("_ap")]
+    df["mean_ap"] = df[ap].mean(axis=1).round(4)
+    return df
+
+def ev(name, top):
+    return {"order": name, **{f"{k}_hits": sum(g in t for g in top.symbol) for k, t in P.items() if k in ("pursued","ot100","genetic","clinical")},
+            **{f"{k}_ap": round(E.ap100(top.symbol.tolist(), t), 4) for k, t in P.items()}}
+
+def tiered(d, tiers):
+    d = d.copy(); d["tier"] = tiers(d)
+    return d.sort_values(["tier", "final_score", "symbol"], ascending=[True, False, True])
+
+def spec(clin=0.75, gen_sup=0.5, gen_strong=0.8, atlas="rna", swap23=False):
+    def f(d):
+        c = d.score_clinical >= clin
+        a = rna(d) if atlas == "rna" else (d.score_disease >= atlas)
+        g = d.score_genetic >= gen_sup
+        t = np.select([c & (a | g), (d.score_genetic >= gen_strong) & a, c & ~rna(d)], [1, 2, 3], 4)
+        if swap23: t = np.select([t == 2, t == 3], [3, 2], t)
+        return t
+    return f
+
+rows = [ev("Sub 1 (as submitted)", s1), ev("S2 by score", s2)]
+for clin in (0.75, 0.5):
+    for gs in (0.3, 0.5):
+        for gst in (0.7, 0.8, 0.9):
+            for atlas in ("rna", 0.5):
+                for sw in (False, True):
+                    rows.append(ev(f"tiers clin>={clin} gen>={gs} strong>={gst} atlas={atlas}{' 3<->2' if sw else ''}",
+                                   tiered(s2, spec(clin, gs, gst, atlas, sw))))
+rows.append(ev("anchors first, then score", tiered(s2, lambda d: np.where(d.anchor == 1, 1, 2))))
+rows.append(ev("genetic+clinical sum", s2.assign(x=s2.score_genetic + s2.score_clinical).sort_values("x", ascending=False)))
+t = table(rows)
+pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 70)
+print(t.sort_values("mean_ap", ascending=False).head(15).to_string())
+print(t.loc[["Sub 1 (as submitted)", "S2 by score"]].to_string())
+t.to_csv(sys.argv[1] if len(sys.argv) > 1 else "/dev/null")

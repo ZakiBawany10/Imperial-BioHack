@@ -1,28 +1,31 @@
 # Zaki (A, lead / data)
-Updated: 23:13
+Updated: 23:15
 
-## FINN: Z11 IS UP — `ref/pseudobulk_group_means.csv` + `ref/pct_expressing_group.csv` are pushed. S1 is unblocked.
-- `ref/pseudobulk_group_means.csv`: 36 rows (12 groups x Healthy / CD_uninflamed / CD_inflamed).
-  Columns `group, condition, n_samples`, then 33,538 Ensembl IDs. Value = mean ln(CPM+1) over that
-  group's donor pseudobulks (>= 10 cells each). Fibroblast n = 104 / 35 / 48, macrophage 222 / 47 / 64.
-- `ref/pct_expressing_group.csv`: 12 rows (`group`), the same gene columns, fraction of cells with >= 1
-  UMI, **all conditions pooled** (the parquet has no per-condition split; rebuilding it means reloading the atlas).
-- Symbols: `data/` is gitignored, so map with `ref/ot_targets.csv` (ensembl_id, symbol; 19,256 targets,
-  which covers every protein-coding ligand/receptor).
-- Sanity: OSM in macrophages 0.11 -> 0.38 -> 1.17 (H -> U -> I); OSMR in fibroblasts 4.26 -> 4.48 -> 4.91.
-- Rebuild: `python3 src/21_export_slim.py` (~3 s).
+## FINN
+- Z11 slim tables were pushed at 23:11 (d701e62), BEFORE Zaki made Z11 fallback-only and added S0.
+  Use whichever you like: `ref/pseudobulk_group_means.csv` (36 rows = 12 groups x 3 conditions,
+  mean ln(CPM+1)) and `ref/pct_expressing_group.csv` (conditions pooled) are already there; S0's
+  per-donor parquet from `src/20_pseudobulk.py` is the same data, unaveraged. Symbols: `ref/ot_targets.csv`.
+- I merged branch `drugability` into main (08d5ffd) as the Z12 prerequisite, so **S5 is done**: skip it.
+- merge.py now reads `scores/scores_circuit.csv` if present (join on ensembl_id + cell_type, best row
+  per pair kept, `partner_symbol` + `direction` carried) and `scores/scores_perturbation.csv`.
 
 ## Done since last update
-- Z10: .DS_Store ignored (69cbf1a); Sub 2 INSTRUCTIONS/AGENTS/decisions edits committed (1b243b5);
-  SETUP.md, build-plan PDF, root `BioHack_status_Sub2_plan.xlsx` (22:47) committed (220f369).
-  The trimmed 324-word rationale was already in git (c87d03e); main was not behind origin.
-- Z11: slim export (see above).
-
-## Running now / next step
-- Z12: merge `drugability` branch, Sub 2 merge.py, anchors 45 assertion, diff vs Sub 1.
+- Z10 (69cbf1a, 1b243b5, 220f369). Z11 (d701e62). drugability merged (08d5ffd).
+- Z12: `python3 src/merge.py --variant S2`: WEIGHTS_S2, knockout 0.10, circuit 0.15 (0 until Finn delivers),
+  drug_multiplier x direction_factor, flagged genes never anchors. Hard checks pass: **45 anchors**,
+  0 of 18 co-medication genes in the top 100 (best: RBX1 1,854). Checks fail loudly on Sub 1's ranking (tested).
+  vs Sub 1: 78 kept, 22 out (18 co-med + UBE2L3 essential, PRDM1, DCBLD1, RPS6KA2), 22 in (NOD2, PTPN22,
+  ERAP1/2, CCL2, SHC1, SNX20, ITGAL, APOE, FOS ...). Smoke 8/9 both. contract OK.
+- Z13: top 100 ordered by confidence tier (T1 30 / T2 23 / T3 15 / T4 32), `src/tier_eval.py`.
+  Mean AP@100 on proxies 0.342 -> 0.423; pursued AP 0.349 -> 0.535. Sub 1 was 0.326 / 0.320.
+- out/variants/submission_S2*.csv built but NOT committed (Zaki reviews first).
 
 ## Questions for Zaki
-1. `docs/BioHack_status_Sub2_plan.xlsx` is an older (19:59) copy of the root workbook. Left untracked; delete it?
+1. Commit out/variants/submission_S2*.csv? 2. Delete stale docs/BioHack_status_Sub2_plan.xlsx?
+3. Tier 3 (IL23A, S1PR1, MADCAM1...) above tier 2 scores pursued AP 0.554 vs 0.535 but mean 0.4225 vs 0.4233. Kept spec order.
 
 ## Anything suspicious
-- None yet.
+- FOS at 51 (new): immediate-early/dissociation-stress gene; knockout 1.00, disease 0.90.
+- IL6ST (worked-example partner) in tier 4 at 77: genetics 0.55, clinical 0.50, misses both tier cut-offs.
+- Without the 0.5 backstop the best co-med gene ranks 241 (INSTRUCTIONS says 213; knockout channel now joined).

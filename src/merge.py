@@ -11,6 +11,13 @@ Variants (default output is untouched by them):
        (phase / 4) x 1.0 for an IBD drug-indication pair, overrides included) is forced into the
        top 100; the rest is filled by normal ranking; the 100 are ordered by their own score
     C  neutral: rows failing the 10% expression filter get 0.5 on the three RNA channels
+    S2 Sub 2 (Z12): WEIGHTS_S2 (adds Geneformer knockout 0.10 and, once Finn delivers
+       scores/scores_circuit.csv, the signalling circuit 0.15); tract_multiplier replaced by
+       drugability v2's drug_multiplier x direction_factor (out/drugability/drugability_scores.csv);
+       B's anchor rule, except direction-flagged genes (direction_factor < 1) are never anchors.
+       Fails loudly unless there are exactly 45 anchors and none of the 18 co-medication
+       artefacts is in the top 100. The top 100 is then re-ordered by confidence tier (Z13);
+       membership is unchanged. --order score keeps the plain score order.
 """
 from __future__ import annotations
 
@@ -27,6 +34,28 @@ SOFT_FACTOR = 0.85
 MIN_PCT = 0.10
 NEUTRAL = 0.5
 ANCHOR_MIN_CLINICAL = 0.75
+WEIGHTS_S2 = {"score_specificity": 0.10, "score_disease": 0.10, "score_trend": 0.05,
+              "score_perturbation": 0.10, "score_circuit": 0.15,
+              "score_genetic": 0.30, "score_clinical": 0.20}
+PERTURBATION = Path("scores/scores_perturbation.csv")
+CIRCUIT = Path("scores/scores_circuit.csv")        # Finn, S1: optional until delivered
+DRUG = Path("out/drugability/drugability_scores.csv")
+DRUG_COLS = ["drug_multiplier", "direction_factor", "flag_status", "best_route", "tier",
+             "essential_excluded"]
+# Decision 23:00: trial co-medications that inherited an IBD phase-4 record (INSTRUCTIONS.md).
+CO_MEDICATION = ["ATP4A", "ATP4B", "CRBN", "CUL4A", "DDB1", "GHR", "GIPR", "GLP1R", "HMGCR", "MC2R",
+                 "NCBP1", "NCBP2", "PPARA", "RBX1", "SLC5A2", "SLC6A2", "SLC6A3", "XDH"]
+EXPECTED_ANCHORS_S2 = 45
+# Z13 confidence tiers (thresholds picked by AP@100 sweep over proxy lists, src/drugability_eval.py):
+#   1 clinical precedence (IBD phase >= 3) AND (atlas RNA signal OR genetic support)
+#   2 strong genetics AND atlas RNA signal
+#   3 clinical precedence, no RNA evidence (anchor only)
+#   4 everything else (novel candidates)
+# Within a tier: final_score. "Atlas RNA signal" = any of the three RNA channels > 0, i.e. the gene
+# passes the 10% expression filter in its cell type and has a non-zero score.
+TIER_CLINICAL = ANCHOR_MIN_CLINICAL
+TIER_GENETIC_SUPPORT = 0.3
+TIER_GENETIC_STRONG = 0.9
 TOP_N = 100
 REPORT = ["TNF", "TNFSF15", "IL23A", "IL12B", "JAK1", "ITGA4", "S1PR1", "OSMR", "IL6ST", "IL7R",
           "CXCL9", "CXCL10"]
@@ -43,9 +72,31 @@ def read_ids(path: str) -> set[str]:
         return set(fh.read().split())
 
 
+def add_cell_channel(df: pd.DataFrame, path: Path, col: str, extra: list[str] = ()) -> pd.DataFrame:
+    """Left-join a per gene x cell-type channel; missing rows (untested genes) score 0."""
+    if not path.exists():
+        print(f"!! {path} not found: {col} = 0 for every gene (its weight ranks nothing)")
+        df[col] = 0.0
+        return df
+    ch = pd.read_csv(path)
+    bad = set(ch.cell_type) - set(df.cell_type)
+    assert not bad, f"{path}: unexpected cell_type values {bad}"
+    # one row per gene x cell type: keep the best (circuit may list several partners)
+    ch = (ch.sort_values(col, ascending=False)
+            .drop_duplicates(["ensembl_id", "cell_type"])[["ensembl_id", "cell_type", col, *extra]])
+    df = df.merge(ch, on=["ensembl_id", "cell_type"], how="left", validate="many_to_one")
+    hit = df[col].notna()
+    df[col] = df[col].fillna(0.0)
+    print(f"[{col}] {path}: {int(hit.sum()):,} of {len(df):,} gene x cell-type rows scored")
+    return df
+
+
 def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
-                  anchors: bool = False) -> pd.DataFrame:
-    """One row per surviving gene, best first, with the winning cell type."""
+                  anchors: bool = False, drug: bool = False) -> pd.DataFrame:
+    """One row per surviving gene, best first, with the winning cell type.
+
+    drug=True (Sub 2): drug_multiplier x direction_factor replaces tract_multiplier, and
+    direction-flagged genes cannot be anchors."""
     expr = pd.read_csv("scores/scores_expression.csv")
     priors = pd.read_csv("scores/scores_priors.csv")
 
@@ -66,6 +117,22 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
     print(f"genes: {n0:,} joined, {n0 - n1:,} blacklisted, "
           f"{n1 - df.ensembl_id.nunique():,} not tractable, {df.ensembl_id.nunique():,} ranked")
 
+    if "score_perturbation" in weights:
+        df = add_cell_channel(df, PERTURBATION, "score_perturbation")
+    if "score_circuit" in weights:
+        df = add_cell_channel(df, CIRCUIT, "score_circuit", extra=["partner_symbol", "direction"])
+    if drug:
+        dr = pd.read_csv(DRUG, usecols=["ensembl_id", *DRUG_COLS])
+        n_before = df.ensembl_id.nunique()
+        df = df.merge(dr, on="ensembl_id", how="left", validate="many_to_one")
+        assert df.drug_multiplier.notna().all(), f"{DRUG} is missing genes: rebuild src/drugability.py"
+        df = df[df.drug_multiplier > 0].copy()
+        print(f"drugability v2: {n_before - df.ensembl_id.nunique():,} more genes dropped "
+              f"(no tier / undrugged essential), {df.ensembl_id.nunique():,} ranked")
+        df["multiplier"] = df.drug_multiplier * df.direction_factor
+    else:
+        df["multiplier"] = df.tract_multiplier
+
     if neutral_missing:
         low = df.pct_expressing < MIN_PCT
         df.loc[low, EXPR] = NEUTRAL
@@ -73,7 +140,7 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
 
     weighted = sum(df[col] * w for col, w in weights.items())
     df["soft_downweighted"] = df.ensembl_id.isin(soft).astype(int)
-    df["final_score"] = (weighted * df.tract_multiplier
+    df["final_score"] = (weighted * df.multiplier
                          * np.where(df.soft_downweighted == 1, SOFT_FACTOR, 1.0))
 
     spread = df.groupby("ensembl_id").final_score.transform("nunique")
@@ -83,7 +150,10 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
     # both cell types equal means no expression signal decided it
     best.loc[spread.loc[best.index] == 1, "cell_type"] = "tie"
     best = best.sort_values(["final_score", "symbol"], ascending=[False, True]).reset_index(drop=True)
-    best["anchor"] = (best.score_clinical >= ANCHOR_MIN_CLINICAL).astype(int)
+    is_anchor = best.score_clinical >= ANCHOR_MIN_CLINICAL
+    if drug:  # a direction-flagged gene (co-medication artefact) never gets the forced slot
+        is_anchor &= best.direction_factor == 1
+    best["anchor"] = is_anchor.astype(int)
     if anchors:
         n_anchor = int(best.anchor.sum())
         assert n_anchor <= TOP_N, f"{n_anchor} anchors do not fit in the top {TOP_N}"
@@ -95,12 +165,62 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
     return best
 
 
+def order_by_tier(best: pd.DataFrame) -> pd.DataFrame:
+    """Z13: re-order the top 100 by confidence tier; ranks 101+ keep the score order."""
+    top, rest = best.head(TOP_N).copy(), best.iloc[TOP_N:].copy()
+    clinical = top.score_clinical >= TIER_CLINICAL
+    atlas = top[EXPR].sum(axis=1) > 0
+    top["confidence_tier"] = np.select(
+        [clinical & (atlas | (top.score_genetic >= TIER_GENETIC_SUPPORT)),
+         (top.score_genetic >= TIER_GENETIC_STRONG) & atlas,
+         clinical & ~atlas], [1, 2, 3], 4)
+    rest["confidence_tier"] = 0
+    top = top.sort_values(["confidence_tier", "final_score", "symbol"], ascending=[True, False, True])
+    out = pd.concat([top, rest]).reset_index(drop=True)
+    out["score_rank"] = out["rank"]
+    out["rank"] = np.arange(1, len(out) + 1)
+    assert set(out.head(TOP_N).ensembl_id) == set(best.head(TOP_N).ensembl_id), "tiering moved genes"
+    print("confidence tiers in the top 100:", top.confidence_tier.value_counts().sort_index().to_dict())
+    return out
+
+
+def check_s2(best: pd.DataFrame) -> None:
+    """Z12 hard checks. Plain raises, so python -O cannot strip them."""
+    top = best.head(TOP_N)
+    problems = []
+    n_anchor = int(best.anchor.sum())
+    if n_anchor != EXPECTED_ANCHORS_S2:
+        problems.append(f"anchor count is {n_anchor}, expected {EXPECTED_ANCHORS_S2} (Sub 1 had 63)")
+    if not top.anchor.sum() == n_anchor:
+        problems.append(f"only {int(top.anchor.sum())} of {n_anchor} anchors made the top {TOP_N}")
+    missing = sorted(set(CO_MEDICATION) - set(best.symbol))
+    rank = best.set_index("symbol")["rank"]
+    inside = sorted(g for g in CO_MEDICATION if g in rank and rank[g] <= TOP_N)
+    if inside:
+        problems.append(f"co-medication genes still in the top {TOP_N}: {inside}")
+    anchored = sorted(best[best.symbol.isin(CO_MEDICATION) & (best.anchor == 1)].symbol)
+    if anchored:
+        problems.append(f"co-medication genes still anchors: {anchored}")
+    if len(top) != TOP_N or top.symbol.duplicated().any():
+        problems.append("top 100 is not 100 unique genes")
+    if problems:
+        raise SystemExit("Z12 CHECK FAILED:\n  " + "\n  ".join(problems))
+    where = ", ".join(f"{g} {rank[g]}" for g in sorted(rank.index.intersection(CO_MEDICATION),
+                                                       key=lambda g: rank[g]))
+    print(f"Z12 checks OK: {n_anchor} anchors, all in the top {TOP_N}; 0 of 18 co-medication genes "
+          f"in the top {TOP_N}.\n  their ranks: {where}"
+          + (f"\n  not ranked at all (filtered): {missing}" if missing else ""))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-trend", action="store_true", help="move trend weight to disease")
-    ap.add_argument("--variant", choices=["A", "B", "C"], help="write to out/variants/ instead")
+    ap.add_argument("--variant", choices=["A", "B", "C", "S2"], help="write to out/variants/ instead")
+    ap.add_argument("--order", choices=["tier", "score"], default="tier",
+                    help="S2 only: order the top 100 by confidence tier (default) or by score")
     args = ap.parse_args()
-    weights = dict(WEIGHTS)
+    s2 = args.variant == "S2"
+    weights = dict(WEIGHTS_S2 if s2 else WEIGHTS)
     if args.variant == "A":
         weights.update(score_clinical=0.25, score_specificity=0.15)
     if args.no_trend:
@@ -109,7 +229,12 @@ def main() -> None:
     assert np.isclose(sum(weights.values()), 1.0)
     print("weights:", weights)
 
-    best = build_ranking(weights, neutral_missing=args.variant == "C", anchors=args.variant == "B")
+    best = build_ranking(weights, neutral_missing=args.variant == "C",
+                         anchors=args.variant in ("B", "S2"), drug=s2)
+    if s2:
+        check_s2(best)
+        if args.order == "tier":
+            best = order_by_tier(best)
     if args.variant:
         Path("out/variants").mkdir(parents=True, exist_ok=True)
         sub = f"out/variants/submission_{args.variant}"
@@ -122,7 +247,7 @@ def main() -> None:
     top.to_csv(f"{sub}_annotated.csv", index=False)
     print(f"wrote {sub}.csv")
 
-    cols = ["rank", "symbol", "cell_type", *WEIGHTS, "tract_multiplier", "soft_downweighted",
+    cols = ["rank", "symbol", "cell_type", *weights, "multiplier", "soft_downweighted",
             "final_score"]
     print(f"\nTop 20\n{top.head(20)[cols].round(3).to_string(index=False)}")
     print(f"\nNamed genes (rank out of {len(best):,})")
