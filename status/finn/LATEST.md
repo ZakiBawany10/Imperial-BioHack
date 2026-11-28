@@ -1,6 +1,6 @@
 # Finn (Packet C: models + circuit): status
 
-Updated: 23:42 Sat
+Updated: 23:58 Sat
 
 ## Landed (pushed, check_contract OK)
 - **S1 `scores/scores_circuit.csv` (23:42), OK.** 126 rows = 106 genes (macrophage 67, fibroblast 59 rows).
@@ -16,10 +16,22 @@ Updated: 23:42 Sat
     `pct_expressing_group.csv` is pooled across conditions, so the 10% filter removes it (dL is +1.06, so it does rise).
     Same for IL1B->IL1R1 (IL1R1 5% of fibroblasts), IL6 (1%), IL11 (0%).
 
-## Running
-- **S3 GPU jobs** (launched 23:24, ~6 min): KO + overexpression, 427 genes + 200 nulls x 2 cell types.
-  Gene set `ref/candidates_sub2.csv` = Sub 1 top 100 + drug-weighted top 400 + smoke 9 + 31 named (NOD2, PTPN22,
-  autophagy genes...). `scores/scores_direction.csv` next.
+- **S3 `scores/scores_direction.csv` (23:58), OK.** 854 rows = 427 genes x 2 cell types. Script `src/61_direction.py`,
+  all numbers in `out/direction_summary.json`, write-up in `out/model_report.md` (Sub 2 section).
+  - Gene set `ref/candidates_sub2.csv`: Sub 1 top 100 + drug-weighted top 400 + smoke 9 + 31 named (NOD2, PTPN22,
+    autophagy...). Same cells / centroid / checkpoint; 196 of 200 null genes reused. KO reproduces old run r = 1.000.
+  - **Untestable by KO (< 20 of 200 cells): fibro 183/427, macro 188/427. Sub 1 top 100: 60 fibro / 46 macro.**
+    0 genes outside the vocab, so all get an overexpression-in-all-cells test instead. TNF: 1 / 12 cells, unclear.
+  - Labels (|direction_z| >= 2): fibro 13 block / 8 activate / 406 unclear; macro 34 / 11 / 382. Sub 1 top 100:
+    0 labelled in fibro, 3 block + 3 activate in macro.
+  - **Null-ish result:** KO and OE are NOT mirror images: Spearman(z_ko, z_oe) 0.18 / 0.03; opposite signs in 43% / 50%
+    of tested genes = chance. `concordant` column flags the ones that do mirror (fibro 6/8, macro 13/10 block/activate).
+    Recommend: use as labels in the rationale, not as a filter or multiplier.
+  - Readable: OSM block in macrophages (z 5.6); IDO1, MMP12, FCGR3A, TNFSF13B, F13A1 block (concordant); NFKBIA
+    activate in both. Suspect: FOS top block; CXCL10 / CCL2 flip between cell types; DDB1 activate.
+- **S3 extended knockout `scores/scores_perturbation.csv` (23:58), OK.** 5,204 rows: old 2,500 + 102 never-tested
+  Sub 2 genes per cell type (`run` = ko_2500 / sub2). Scores re-rank-normalised per cell type -> old genes' scores
+  shift slightly; re-run merge on it.
 
 ## Questions for Zaki
 1. OSM: want a variant where the filter uses % expressing in *inflamed* cells only? Needs per-condition pct

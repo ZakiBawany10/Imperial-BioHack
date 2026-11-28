@@ -1,0 +1,220 @@
+{
+ "fibroblast": {
+  "n_candidates": 427,
+  "n_null": 200,
+  "tested_ko_oe": 244,
+  "oe_all_only": 183,
+  "not_in_vocab": 0,
+  "untestable_by_knockout_lt20cells": 183,
+  "labels": {
+   "unclear": 406,
+   "block": 13,
+   "activate": 8
+  },
+  "labels_ko_oe_concordant": {
+   "unclear": 92,
+   "activate": 8,
+   "block": 6
+  },
+  "concordant_frac_of_tested": 0.4344262295081967,
+  "sub1_top100": {
+   "tested_ko_oe": 40,
+   "oe_all_only": 60,
+   "not_in_vocab": 0,
+   "labels": {
+    "unclear": 100
+   }
+  },
+  "ko_reproducibility_r_vs_2500_run": 0.9999999999991056,
+  "n_genes_in_both_runs": 206,
+  "spearman_z_ko_vs_z_oe": 0.17947122990058198,
+  "ko_genes_added_to_scores_perturbation": 0
+ },
+ "macrophage": {
+  "n_candidates": 427,
+  "n_null": 200,
+  "tested_ko_oe": 239,
+  "oe_all_only": 188,
+  "not_in_vocab": 0,
+  "untestable_by_knockout_lt20cells": 188,
+  "labels": {
+   "unclear": 382,
+   "block": 34,
+   "activate": 11
+  },
+  "labels_ko_oe_concordant": {
+   "unclear": 96,
+   "block": 13,
+   "activate": 10
+  },
+  "concordant_frac_of_tested": 0.497907949790795,
+  "sub1_top100": {
+   "tested_ko_oe": 54,
+   "oe_all_only": 46,
+   "not_in_vocab": 0,
+   "labels": {
+    "unclear": 94,
+    "block": 3,
+    "activate": 3
+   }
+  },
+  "ko_reproducibility_r_vs_2500_run": 0.9999999964908447,
+  "n_genes_in_both_runs": 200,
+  "spearman_z_ko_vs_z_oe": 0.025741886712844133,
+  "ko_genes_added_to_scores_perturbation": 0
+ },
+ "genes_labelled_any_celltype": {
+  "block": 41,
+  "activate": 18
+ },
+ "celltype_conflicts_block_vs_activate": [
+  "CCL2",
+  "CXCL10"
+ ],
+ "smoke9": [
+  {
+   "symbol": "ITGA4",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": 0.81,
+   "evidence": "oe_all_only",
+   "n_cells": 16
+  },
+  {
+   "symbol": "OSMR",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": 1.92,
+   "evidence": "ko+oe",
+   "n_cells": 106
+  },
+  {
+   "symbol": "TNFSF15",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": -1.05,
+   "evidence": "ko+oe",
+   "n_cells": 30
+  },
+  {
+   "symbol": "IL6ST",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": 1.5,
+   "evidence": "ko+oe",
+   "n_cells": 148
+  },
+  {
+   "symbol": "TNF",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": 0.51,
+   "evidence": "oe_all_only",
+   "n_cells": 1
+  },
+  {
+   "symbol": "JAK1",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": -0.09,
+   "evidence": "ko+oe",
+   "n_cells": 126
+  },
+  {
+   "symbol": "IL12B",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": -0.06,
+   "evidence": "oe_all_only",
+   "n_cells": 0
+  },
+  {
+   "symbol": "IL23A",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": 0.92,
+   "evidence": "oe_all_only",
+   "n_cells": 0
+  },
+  {
+   "symbol": "IL11",
+   "cell_type": "fibroblast",
+   "direction": "unclear",
+   "direction_z": 1.53,
+   "evidence": "oe_all_only",
+   "n_cells": 5
+  },
+  {
+   "symbol": "ITGA4",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": 0.54,
+   "evidence": "ko+oe",
+   "n_cells": 113
+  },
+  {
+   "symbol": "OSMR",
+   "cell_type": "macrophage",
+   "direction": "block",
+   "direction_z": 2.18,
+   "evidence": "oe_all_only",
+   "n_cells": 1
+  },
+  {
+   "symbol": "TNFSF15",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": -0.11,
+   "evidence": "oe_all_only",
+   "n_cells": 7
+  },
+  {
+   "symbol": "IL6ST",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": 1.46,
+   "evidence": "ko+oe",
+   "n_cells": 55
+  },
+  {
+   "symbol": "TNF",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": -0.15,
+   "evidence": "oe_all_only",
+   "n_cells": 12
+  },
+  {
+   "symbol": "JAK1",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": 0.4,
+   "evidence": "ko+oe",
+   "n_cells": 105
+  },
+  {
+   "symbol": "IL12B",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": -0.58,
+   "evidence": "oe_all_only",
+   "n_cells": 0
+  },
+  {
+   "symbol": "IL23A",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": -0.13,
+   "evidence": "oe_all_only",
+   "n_cells": 1
+  },
+  {
+   "symbol": "IL11",
+   "cell_type": "macrophage",
+   "direction": "unclear",
+   "direction_z": 0.88,
+   "evidence": "oe_all_only",
+   "n_cells": 0
+  }
+ ]
+}

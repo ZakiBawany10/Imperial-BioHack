@@ -11,3 +11,4 @@
 19:35 | KO done all 2,500 x 2; scores_perturbation.csv (contract OK) + model_report.md pushed | model layer done; ready for Sub 2 merge | none
 19:50 | drugability v2 on branch (11d3fb1): essential rule, Avani flags (artefact mode), proxy eval | Zaki decides Sub 2 adoption | none
 23:42 | S1 scores_circuit.csv (CellPhoneDB v5, 106 genes, contract OK) + contracts for circuit/direction | S3 direction file next | none
+23:58 | S3 scores_direction.csv (427 x 2) + extended scores_perturbation.csv (5,204), both contract OK; KO/OE concordance at chance | Zaki re-merges | none

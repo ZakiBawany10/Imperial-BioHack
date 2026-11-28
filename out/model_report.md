@@ -112,3 +112,30 @@ untested" (about 70% of genes score 0). Among scored genes there is essentially 
 by perturbation score, 8 (fibroblast) and 5 (macrophage) are in the interferon/inflammatory hallmark soft-downweight
 set. Shifts rest on a median of about 50 cells per gene. Suggested Sub 2 weight: 0.20 as planned, or 0.10 if Sub 1's
 score says hit recovery is genetics/clinical-driven.
+
+## Sub 2: knockout + in-silico overexpression (S3, 23:24 run)
+Code: `perturb()` in `src/60_insilico_ko.py`; labels `src/61_direction.py` → `scores/scores_direction.csv`;
+numbers `out/direction_summary.json`.
+- **Genes:** 427 = Sub 1 top 100 ∪ drug-weighted top 400 ∪ 9 smoke-test ∪ 31 Sub 2 entrants / autophagy
+  genes (`ref/candidates_sub2.csv`, source per gene). Both cell types. Same 200 target cells, healthy
+  centroid and checkpoint as the knockout; 196/200 null genes reused, each null perturbed the same way.
+- **Overexpression** = move the gene's token to the front of the rank order (Geneformer convention).
+  `oe`: in cells that express it (≥ 20 of 200, comparable with knockout). `oe_all`: in all 200 cells
+  (token inserted when absent), used only for genes too rare to knock out.
+- **Knockout reproduces the earlier run exactly** (r = 1.000 on 206 / 200 shared genes).
+- **Untestable by knockout (< 20 of 200 cells):** fibroblast 183/427, macrophage 188/427; for the Sub 1
+  top 100, 60 (fibro) / 46 (macro). None is outside Geneformer's vocabulary, so every gene gets an
+  `oe_all` test. TNF: 1 / 12 cells → overexpression only (unclear).
+- **Label:** direction_z = (z_ko − z_oe), or −z_oe_all for rare genes, standardised on the null genes;
+  ≥ 2 block, ≤ −2 activate. Fibroblast 13 block / 8 activate; macrophage 34 / 11; 406 / 382 unclear.
+- **Honest result: knockout and overexpression are not mirror images.** Spearman(z_ko, z_oe) = 0.18
+  (fibro) / 0.03 (macro); a clean dose-response would be negative. Opposite signs in only 43% / 50% of
+  tested genes, i.e. chance. `concordant` = 1 marks the genes where they do mirror (fibro 6 block /
+  8 activate, macro 13 / 10). Labels are weak model evidence, not a filter.
+- Readable hits: OSM block in macrophages (z 5.6, oe_all); IDO1, MMP12, FCGR3A, TNFSF13B, F13A1 block
+  (concordant); NFKBIA activate in both cell types (NF-κB inhibitor, so sensible). Suspect: FOS tops block
+  (immediate-early / dissociation gene); CXCL10 and CCL2 flip between cell types; DDB1 (co-med artefact)
+  comes out activate.
+- **Extended knockout:** `scores/scores_perturbation.csv` now 5,204 rows = the 2,500 run + 102 Sub 2
+  genes per cell type never tested before (z vs the old null; `run` column says which). Score
+  re-rank-normalised per cell type over the combined table.
