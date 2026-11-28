@@ -46,6 +46,12 @@ DRUG_COLS = ["drug_multiplier", "direction_factor", "flag_status", "best_route",
 CO_MEDICATION = ["ATP4A", "ATP4B", "CRBN", "CUL4A", "DDB1", "GHR", "GIPR", "GLP1R", "HMGCR", "MC2R",
                  "NCBP1", "NCBP2", "PPARA", "RBX1", "SLC5A2", "SLC6A2", "SLC6A3", "XDH"]
 EXPECTED_ANCHORS_S2 = 45
+# Immediate-early / dissociation-stress genes (van den Brink et al. 2017, Nat Methods core set).
+# Enzymatic dissociation induces them ex vivo, so a knockout "hit" on them is technical: FOS was the
+# top knockout hit (z 14.8, out/model_report.md). They get no perturbation credit; genetics and the
+# RNA channels are unchanged.
+DISSOCIATION_IEG = ["FOS", "FOSB", "JUN", "JUNB", "JUND", "EGR1", "ATF3", "IER2", "IER3", "DUSP1",
+                    "ZFP36", "NR4A1", "HSPA1A", "HSPA1B"]
 # Z13 confidence tiers (thresholds picked by AP@100 sweep over proxy lists, src/drugability_eval.py):
 #   1 clinical precedence (IBD phase >= 3) AND (atlas RNA signal OR genetic support)
 #   2 strong genetics AND atlas RNA signal
@@ -119,6 +125,10 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
 
     if "score_perturbation" in weights:
         df = add_cell_channel(df, PERTURBATION, "score_perturbation")
+        ieg = df.symbol.isin(DISSOCIATION_IEG) & (df.score_perturbation > 0)
+        print(f"[score_perturbation] zeroed for {int(ieg.sum())} dissociation-stress gene x cell-type "
+              f"rows: {sorted(df.loc[ieg, 'symbol'].unique())}")
+        df.loc[ieg, "score_perturbation"] = 0.0
     if "score_circuit" in weights:
         df = add_cell_channel(df, CIRCUIT, "score_circuit", extra=["partner_symbol", "direction"])
     if drug:

@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 23:15
+Updated: 23:24
 
 ## FINN
 - Z11 slim tables were pushed at 23:11 (d701e62), BEFORE Zaki made Z11 fallback-only and added S0.
@@ -19,13 +19,15 @@ Updated: 23:15
   ERAP1/2, CCL2, SHC1, SNX20, ITGAL, APOE, FOS ...). Smoke 8/9 both. contract OK.
 - Z13: top 100 ordered by confidence tier (T1 30 / T2 23 / T3 15 / T4 32), `src/tier_eval.py`.
   Mean AP@100 on proxies 0.342 -> 0.423; pursued AP 0.349 -> 0.535. Sub 1 was 0.326 / 0.320.
-- out/variants/submission_S2*.csv built but NOT committed (Zaki reviews first).
+- S2 approved by Zaki and committed. FOS dropped by rule: knockout score zeroed for 14 dissociation-stress
+  genes (van den Brink 2017 core set; `DISSOCIATION_IEG` in merge.py). FOS 51 -> 156, IL7R in at 100.
+  Only top-100 change. Rationale line: the model's top knockout hit was an artefact and we caught it.
+- INSTRUCTIONS S0 rewrite committed for Zaki (23341bb). Z11 tables stay: Finn's only input.
 
 ## Questions for Zaki
-1. Commit out/variants/submission_S2*.csv? 2. Delete stale docs/BioHack_status_Sub2_plan.xlsx?
-3. Tier 3 (IL23A, S1PR1, MADCAM1...) above tier 2 scores pursued AP 0.554 vs 0.535 but mean 0.4225 vs 0.4233. Kept spec order.
+1. Delete stale docs/BioHack_status_Sub2_plan.xlsx?
+2. Tier 3 (IL23A, S1PR1, MADCAM1...) above tier 2 scores pursued AP 0.554 vs 0.535 but mean 0.4225 vs 0.4233. Kept spec order.
 
 ## Anything suspicious
-- FOS at 51 (new): immediate-early/dissociation-stress gene; knockout 1.00, disease 0.90.
 - IL6ST (worked-example partner) in tier 4 at 77: genetics 0.55, clinical 0.50, misses both tier cut-offs.
 - Without the 0.5 backstop the best co-med gene ranks 241 (INSTRUCTIONS says 213; knockout channel now joined).
