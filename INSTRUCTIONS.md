@@ -155,19 +155,20 @@ to 1,846. Keep it, but do not rely on it — the assertion to write is on the an
 
 ## Finn's agent (Packet C, plus Packet B which needs no work)
 
-- [ ] S0. **Generate the expression tables yourself — do this while the S3 GPU jobs are running.**
-      `python3 src/20_pseudobulk.py` writes `data/pseudobulk_logcpm.parquet` (rows = cell-type group
-      x sample, cols = Ensembl, ln(CPM+1)), `data/pseudobulk_meta.csv` and
-      `data/pct_expressing.parquet`. It is deterministic and already in the repo, so your output is
-      identical to Zaki's by construction. Run it wherever the atlas already is — the Modal volume
-      at `/vol/atlas/` if that is your only copy. `data/` is gitignored and the parquet is 272 MB,
-      so it never gets committed; it stays local to you.
-      This replaces the hand-off that used to block you: you are no longer waiting on Zaki for
-      anything. It also gives you the **per-donor** rows, which group averages would have thrown
-      away — so the circuit channel can test whether a ligand-receptor pair's rise is statistically
-      real across donors, not just higher on average. Do that if time allows and report it; it is a
-      stronger rationale sentence than a bare fold change.
-      If the script fails, say so in your status file immediately and Zaki falls back to Z11.
+- [ ] S0. **UPDATED 23:20 — you do NOT have the atlas locally, so do NOT download it.**
+      Use the slim tables Zaki already pushed in commit `d701e62`:
+      `ref/pseudobulk_group_means.csv` (mean logCPM per cell-type group x condition, 12 x 3 = 36
+      rows) and `ref/pct_expressing_group.csv` (fraction of each group's cells expressing each
+      gene). They are in the repo now — just pull. That is everything the circuit channel needs:
+      for each ligand-receptor pair you are looking up four numbers (ligand in healthy vs inflamed
+      macrophages, receptor in healthy vs inflamed fibroblasts), and 36 rows covers all of it.
+      Do not spend 20+ minutes downloading the 2.1 GB atlas tonight. The only thing the slim tables
+      cannot give you is per-donor variation, so you cannot compute a p-value from them — the
+      circuit channel feeds a rank-normalised score, not a significance test, so it does not need
+      one. If you later decide you want per-donor numbers, run `src/20_pseudobulk.py` on Modal,
+      where the atlas is already on the `biohack` volume at `/vol/atlas/` — do not pull it to your
+      laptop.
+      **You are not blocked on Zaki for anything.**
 
 - [ ] S3. **Launch the GPU jobs first — they run unattended while you do S1.**
       **Gene set: do NOT use `out/submission.csv` alone.** That is Sub 1's list, and Sub 2 swaps
