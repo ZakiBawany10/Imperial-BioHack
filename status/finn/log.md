@@ -8,3 +8,4 @@
 19:25 | fine-tune done: final AUROC fibro 0.82/0.87, macro 0.81/0.92 (cell/donor); uninflamed in between | knockout top 500 running | none
 19:27 | D1: drugability pushed to branch `drugability` (not main) | D3-D7 for Sub 2; KO running | none
 19:33 | F1+F2 done: KO 2,500 genes, scores_perturbation.csv + model_report.md pushed; D1-D6 on branch | Zaki decides perturbation weight + drugability adoption | none
+19:35 | KO done all 2,500 x 2; scores_perturbation.csv (contract OK) + model_report.md pushed | model layer done; ready for Sub 2 merge | none

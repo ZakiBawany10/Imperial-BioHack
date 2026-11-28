@@ -1,0 +1,18 @@
+{
+ "fibroblast": {
+  "n_null": 200,
+  "null_mean": -0.002093870546738085,
+  "null_sd": 0.003440184473192615,
+  "n_candidates_run": 2500,
+  "n_scored": 1728,
+  "n_z_gt_2": 23
+ },
+ "macrophage": {
+  "n_null": 200,
+  "null_mean": -3.704330725668186e-05,
+  "null_sd": 0.0027485374200189984,
+  "n_candidates_run": 2500,
+  "n_scored": 1642,
+  "n_z_gt_2": 45
+ }
+}
