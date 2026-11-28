@@ -30,6 +30,9 @@
 13. **3 clinical overrides for Open Targets linking gaps, listed in ref/clinical_overrides.csv**
     (TNFSF15 tulisokibart ph3; IL6ST olamkicept ph2; IL7R lusvertikimab ph2; each cited).
     Overrides only raise evidence. IL11 checked: no IBD drug at phase ≥2, not overridden.
+14. **The atlas is cross-sectional** (one sample per donor; different donors in each state).
+    Describe the trend channel as a trend "across donor groups" (healthy → CD uninflamed → CD
+    inflamed), never "over time" or "progression". Agreed with Zaki 18:30.
 
 ## Citation corrections for the rationale
 - The TWAS paper's first author is **Devall**, not Carreras-Torres. Abstract: 78 novel genes by

@@ -6,9 +6,10 @@ number from our files. If something didn't work, say so in one sentence and say 
 
 **Data use.** We pseudobulked the Crohn's atlas by cell type × sample ([n] samples, [n] donors)
 and scored fibroblasts and macrophages, with monocytes in the comparison group. We used the
-intermediate group ([non-inflamed patient tissue / mild disease]) as a gradient, not a binary:
-genes that rise steadily healthy → intermediate → inflamed are more likely upstream than genes
-that spike only at the extreme.
+intermediate group (non-inflamed tissue from Crohn's patients) as a middle step, not a binary:
+we favour genes that rise in order across donor groups (healthy → CD uninflamed → CD inflamed)
+over genes that differ only at the extreme. The atlas is cross-sectional (one sample per donor),
+so this is a trend across donor groups, not over time.
 
 **Genetics.** Expression cannot separate cause from consequence; DNA can. We added Open Targets
 genetic association scores for Crohn's (0.7) and IBD (0.3), direct associations, driven by the
@@ -32,7 +33,7 @@ DE and none is a drug target. We down-weighted interferon/inflammatory hallmark 
 because they mark inflammation rather than drive it; soft, not removed, because TNF sits in one
 of those sets.
 
-**Worked example: [gene].** [Cell type it marks] · [trend across the gradient] · [genetic
+**Worked example: [gene].** [Cell type it marks] · [trend across donor groups] · [genetic
 evidence] · [knockout result] · [modality, e.g. antibody against a surface receptor]. Strongest
 choice: a receptor on the fibroblast–macrophage axis (e.g. OSMR/IL6ST), so we can talk about
 breaking a self-reinforcing circuit.
