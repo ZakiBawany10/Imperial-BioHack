@@ -1,0 +1,11 @@
+# Additions for the repo .gitignore (merge with any existing one)
+data/*
+!data/.gitkeep
+*.h5ad
+*.parquet
+__pycache__/
+.ipynb_checkpoints/
+checkpoints/
+wandb/
+*.pt
+*.safetensors
