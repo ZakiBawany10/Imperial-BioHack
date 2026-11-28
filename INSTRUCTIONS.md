@@ -150,6 +150,27 @@ RPS6KA2), 22 in (NOD2, PTPN22, ERAP1, ERAP2, CCL2, SHC1, SNX20, ITGAL, APOE, IL7
 5. Weights: `src/drugability_eval.py` measures Sub 1 weights through `rerank()`, not `WEIGHTS_S2`, so it
    cannot re-measure the Sub 2 weights. Compare S2 weight variants with `tier_eval.py`'s proxies instead.
 6. Diff against tonight's 817fbb2 and against Sub 1 before copying to `out/submission.csv`.
+7. **DECISION, added 23:35 — the two kinds of knockout zero.** A gene scores 0 on
+   `score_perturbation` for two very different reasons: the model tested it and nothing moved
+   (informative), or the model could never test it (tells us nothing). The knockout needs a gene in
+   >= 20 of the 200 target cells, and **18 genes in the current top 100 fail that gate — every one
+   of them an anchor**: IL12B (ustekinumab), IL23A (risankizumab), IL13, TLR9, S1PR1 (ozanimod),
+   S1PR4, S1PR5, CCR9, MADCAM1, IL12A, IL36R, CD3E, CNR1, GUCY2C, MS4A1, NTSR1, VDR, PPAT. They are
+   secreted cytokines and low-abundance receptors — cells make them in tiny amounts, so single-cell
+   data cannot see them. Finn's 427-gene run fixes coverage (100/100 are now *sent* to the model)
+   but **cannot** fix this gate: it is a property of the data.
+   Right now 60 of the 100 score 0 on this channel, 40 of them anchors. Scoring them 0 costs each up
+   to 0.10 of its total, and within a confidence tier the order is by `final_score` — so this pushes
+   the most validated targets in the list **down**, which is the exact mark Z13 was built to fix.
+   Decision 7 ("no evidence = 0") is right for genetics, where absence of an association is real
+   evidence, and wrong here, where absence means "not measurable".
+   **Change to make:** for `score_perturbation` only, drop untestable genes out of the weighted sum
+   and rescale that gene's remaining weights to 1.0, instead of scoring them 0. Use the `n_cells`
+   column in `scores_perturbation.csv` to tell "tested, no effect" (keep the 0) from "never
+   testable" (exclude). Re-run `tier_eval.py` after; if it measures worse, revert and say so.
+   Rationale value either way: distinguishing "the model scored this neutral" from "the model could
+   not score this", and refusing to penalise the second, is the critical model use that mark is for.
+   It is also the honest number to report — say how many of the 100 were untestable and why.
 
 **Open for Zaki:** (a) T3 above T2 scores pursued AP higher (0.554 vs 0.544) but mean AP lower; kept the
 spec order. (b) IL6ST, our worked-example partner, is T4 at 77 (genetics 0.55, clinical 0.50).
