@@ -1,3 +1,4 @@
 17:46 | local setup + modal installed; GPU work moved to Modal | modal login, GPU hello-world, atlas to volume | none
 17:55 | modal login OK | GPU hello-world | Modal needs payment method before GPU (Finn adding)
 17:53 | Modal billing confirmed (credits + $50 limit) | GPU hello-world, atlas to volume | none
+18:07 | GPU test passed (A10); helical image built; modal_app.py data funcs | atlas to volume, subset, fine-tune script | none
