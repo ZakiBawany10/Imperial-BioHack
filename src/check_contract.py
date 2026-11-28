@@ -1,11 +1,11 @@
 """Validate a handover file against the contracts in CLAUDE.md.
 
 Usage:
-    python src/check_contract.py scores/scores_expression.csv
-    python src/check_contract.py scores/scores_priors.csv
-    python src/check_contract.py scores/scores_perturbation.csv
-    python src/check_contract.py scores/blacklist_counts.csv
-    python src/check_contract.py out/submission.csv
+    python3 src/check_contract.py scores/scores_expression.csv
+    python3 src/check_contract.py scores/scores_priors.csv
+    python3 src/check_contract.py scores/scores_perturbation.csv
+    python3 src/check_contract.py scores/blacklist_counts.csv
+    python3 src/check_contract.py out/submission.csv
 
 The contract is chosen from the file name. Prints OK, or a list of problems and exits 1.
 """

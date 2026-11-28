@@ -9,3 +9,4 @@ checkpoints/
 wandb/
 *.pt
 *.safetensors
+.venv/

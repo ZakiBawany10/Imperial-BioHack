@@ -17,9 +17,12 @@ much its ranking agrees with plain DE.
   Start from Helical's own Geneformer fine-tuning and in-silico perturbation notebooks rather
   than writing the loops from scratch.
 - Pick the smallest Geneformer variant that runs comfortably; speed beats size tonight.
+- Until recon lands: set up the env, redeem the $200 Modal GPU credits (organiser email,
+  19 Nov) as a fallback to Nebius, and read Helical's Geneformer fine-tuning + perturbation
+  notebooks.
 
 ## C2. 16:45 → 21:30: fine-tune a disease-state classifier
-Wait for `docs/recon.md` (A, ~16:30) for column names and A's `data/gene_map.csv` (~17:15).
+Wait for `docs/recon.md` (A, ~17:15) for column names and A's `data/gene_map.csv` (~17:30).
 Geneformer tokenises **raw counts** keyed on **Ensembl IDs**.
 - Cells: fibroblasts + macrophages only. Label = donor disease status, **healthy vs diseased**.
   Leave intermediate out of training; keep it for a sanity check afterwards.
@@ -54,7 +57,7 @@ Null: knock out ~200 random expressed genes not in the candidate list. Then
 `score_perturbation` = rank-normalise `max(null_z, 0)` onto (0, 1], zeros stay 0.
 
 Write `scores/scores_perturbation.csv` (contract in CLAUDE.md) and run
-`python src/check_contract.py scores/scores_perturbation.csv`. Push.
+`python3 src/check_contract.py scores/scores_perturbation.csv`. Push.
 
 ## C4. By 01:30: `out/model_report.md`
 - Model variant, cells/donors used, split, held-out AUROC per cell type

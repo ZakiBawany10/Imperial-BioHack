@@ -87,13 +87,13 @@ Response", "Inflammatory Response", "TNF-alpha Signaling via NF-kB" → Ensembl 
 ## B7. Write + validate — 18:00 hard
 Assemble `scores/scores_priors.csv` (contract in CLAUDE.md), then:
 ```
-python src/check_contract.py scores/scores_priors.csv
-python src/check_contract.py scores/blacklist_counts.csv
+python3 src/check_contract.py scores/scores_priors.csv
+python3 src/check_contract.py scores/blacklist_counts.csv
 ```
 Push and tell Zaki. A v1 at 18:00 with TWAS missing beats a perfect file at 19:00.
 
 ## B8. 18:00–20:00 — support Zaki
-- Run the A6 pre-submission checklist with him at 19:30.
+- Run the A6 pre-submission checklist with him at 19:40.
 - Draft two rationale paragraphs into `out/rationale_B_notes.md`: (1) genetics: L2G, direct
   associations, CD weighting, TWAS floor, the bias caveat (L2G is trained partly on known drug
   targets); (2) genes excluded: classes + counts from `blacklist_counts.csv`, plus one biological

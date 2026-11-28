@@ -32,7 +32,7 @@ Genes with no tractability in any modality are dropped.
 ## People and packets
 | Packet | Who | Owns | Hard deadlines |
 |---|---|---|---|
-| **A — Lead / Data** | Zaki | recon, gene map, pseudobulk, 3 expression scores, `src/merge.py`, submissions, rationale | expression scores 18:30 · Sub 1 20:00 · Sub 2 11:00 |
+| **A — Lead / Data** | Zaki | recon, gene map, pseudobulk, 3 expression scores, `src/merge.py`, submissions, rationale | expression scores 18:45 · Sub 1 20:00 (aim 19:55) · Sub 2 11:00 |
 | **B — Priors** | Avani (leaves ~20:00) | Open Targets pull, genetics, clinical, tractability, TWAS list, blacklist | priors v1 18:00 · handover note before leaving |
 | **C — Models** | Finn (overnight) | Helical/Geneformer fine-tune + in-silico knockout | go/no-go 21:30 · scores 01:00 · **hard abort 02:00** |
 
@@ -43,7 +43,7 @@ Packet files: `docs/packet_A_lead.md`, `docs/packet_B_priors.md`, `docs/packet_C
    `src/merge.py` and only A submits. There is exactly one version of the answer.
 2. **Canonical gene key = Ensembl gene ID** (`ENSG` + 11 digits, no version suffix like `.15`).
    Always carry `symbol` alongside. Every join asserts its match rate (see below).
-3. **Validate before you push:** `python src/check_contract.py scores/<your_file>.csv`. It must
+3. **Validate before you push:** `python3 src/check_contract.py scores/<your_file>.csv`. It must
    print `OK`. A file that fails the checker does not get merged.
 4. **Cache every external pull to `data/` on first success.** Never re-hit an API in a loop.
 5. **Never fill missing values with mid-ranks.** No evidence = 0. Rank-normalise only non-zero
@@ -111,13 +111,15 @@ Prefixes: `RPL`, `RPS`, `MT-`, `HBA`, `HBB`, `HBD`, histones (`H1-`, `H2A`, `H2B
 ## Timeline (Sat → Sun)
 | Time | Milestone | Who |
 |---|---|---|
-| 16:30 | Recon output committed to `docs/recon.md` | Zaki |
+| 17:15 | Recon output committed to `docs/recon.md` | Zaki |
 | 17:00 | `ref/ot_targets.csv` (Ensembl↔symbol reference) pushed | Avani |
+| 17:30 | `data/gene_map.csv` | Zaki |
 | 18:00 | `scores_priors.csv` + blacklist v1 pushed | Avani |
-| 18:30 | `scores_expression.csv` v1 pushed; candidate gene list to Finn | Zaki |
-| 19:00 | Merge dry run + smoke test | Zaki |
-| 19:30 | Pre-submission checklist; rationale v1 | Zaki (+ Avani checks) |
-| **20:00** | **Submission 1** | Zaki |
+| 18:00 | Pseudobulk done | Zaki |
+| 18:45 | `scores_expression.csv` v1 pushed; candidate gene list to Finn | Zaki |
+| 19:15 | Merge dry run + smoke test | Zaki |
+| 19:40 | Pre-submission checklist; rationale v1 | Zaki (+ Avani checks) |
+| **20:00** | **Submission 1** (aim to submit by 19:55) | Zaki |
 | 20:00 | Avani writes `docs/handover_B.md`, leaves | Avani |
 | 21:30 | Classifier go/no-go (held-out AUROC) | Finn |
 | 01:00 | `scores_perturbation.csv` | Finn |
@@ -137,4 +139,5 @@ def assert_join(left, right, key="ensembl_id", min_rate=0.9, name=""):
 evidence. There, check that ≥90% of genes with `score_genetic > 0` found a match.)
 
 ## Biology primer for non-biologists
-https://claude.ai/artifact/7dGvggMeUbhgfEmnWZu2ia
+`docs/IBD biology for the team — plain-English primer.pdf` (or the claude.ai link if shared:
+https://claude.ai/artifact/7dGvggMeUbhgfEmnWZu2ia)
