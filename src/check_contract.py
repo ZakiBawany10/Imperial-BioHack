@@ -60,7 +60,7 @@ CONTRACTS = {
 }
 
 TRACT_MAP = {"receptor_enzyme": 1.0, "secreted": 0.8, "other": 0.5, "none": 0.0}
-BLACKLIST_RE = re.compile(r"^(RPL|RPS|MT-|IGH|IGK|IGL|HLA-|LINC)|-AS1$")
+BLACKLIST_RE = re.compile(r"^(RPL|RPS(?!6K)|MT-|IGH|IGK|IGL|HLA-|LINC)|-AS1$")
 
 
 def pick_contract(path: Path) -> str:

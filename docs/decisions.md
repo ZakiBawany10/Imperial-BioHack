@@ -42,7 +42,7 @@
 IL6ST / OSM–OSMR (fibroblast–macrophage circuit). Source paper (Immunai/AstraZeneca, bioRxiv
 2026.02.06.699999): IL6ST knockout in fibroblasts (+OSM) was anti-fibrotic; in macrophages it
 *increased* inflammation. Same gene, opposite effect by cell type: the case for cell-type
-resolution. Backup: PTGIR in macrophages.
+resolution. Backup: OSMR in fibroblasts.
 
 ## Open
 - Hidden list: approved vs novel targets? Unanswered; assuming approved targets count.
