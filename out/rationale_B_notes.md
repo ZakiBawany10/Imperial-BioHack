@@ -35,8 +35,8 @@ stromal cells; high mucosal OSM predicts failure of anti-TNF therapy in IBD, and
 attenuates anti-TNF-refractory colitis in mice (West et al., Nat Med 2017;23:579–589). Our atlas shows the two halves
 of the circuit in different cells: *OSM* is induced in diseased macrophages (log2FC 1.5), while
 its receptor *OSMR* is essentially fibroblast-restricted (expressed in 38% of fibroblasts vs
-<1% of macrophages), rises with disease (log2FC 0.95) and climbs steadily from healthy through
-intermediate to diseased donors. *OSMR* also has strong Crohn's genetic support (genetic
+<1% of macrophages), rises with disease (log2FC 0.95) and increases across donor groups
+(healthy < intermediate < diseased). *OSMR* also has strong Crohn's genetic support (genetic
 score 0.95) and a phase 2 IBD antibody (vixarelimab). The co-receptor *IL6ST* is expressed in
 both cell types but scores far higher in fibroblasts (disease-specificity 0.93 vs 0.69 in
 macrophages). This matches the perturbation result in the source study (Immunai/AstraZeneca,
