@@ -247,8 +247,16 @@ def clinical_and_tract(universe, from_cache=False):
         locs = " | ".join(loc_list)
         # UniProt's generic "Membrane ; Single-pass ..." counts as surface membrane (OSMR case);
         # organelle membranes ("nuclear membrane", "golgi ... membrane") don't start with "membrane".
-        surface = ("cell membrane" in locs or "plasma membrane" in locs
-                   or any(l.startswith("membrane") for l in loc_list))
+        # Antibody-reachable surface protein needs (a) a plasma/generic membrane location that is
+        # not purely peripheral-cytoplasmic, and (b) evidence of a TM helix / signal peptide
+        # (OT AB label "UniProt SigP or TMHMM") or an explicit pass/GPI topology. Without (b),
+        # cytoplasmic adaptors annotated "cell membrane" (LPP, SNX20, ERRFI1, CYLD) got 1.0.
+        mem = [l for l in loc_list if "cell membrane" in l or "plasma membrane" in l
+               or l.startswith("membrane")]
+        mem = [l for l in mem if not ("peripheral" in l and "cytoplasmic side" in l)]
+        topo = any(k in l for l in mem for k in ("single-pass", "multi-pass", "gpi-anchor", "gpi-like"))
+        sigp_tm = any(m == "AB" and lab == "UniProt SigP or TMHMM" for m, lab in tract)
+        surface = bool(mem) and (topo or sigp_tm)
         if not tract:
             tc = "none"
         elif any(k in classes for k in RE_CLASSES) or (surface and ab):
