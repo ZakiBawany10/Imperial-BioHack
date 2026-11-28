@@ -1,24 +1,25 @@
-Updated: 18:32
+Updated: 18:55
 
 ## Done since last update
-- Atlas on Modal volume "biohack" (pulled straight from S3)
-- Subset: fibro + macro, cap 300 cells/donor/group -> 46,414 cells (src/modal_app.py::make_subset)
-- Tokenised for Geneformer gf-6L-10M-i2048 (smallest): 46,414 cells, 20,044 genes in vocab
-  (helical's duplicate-ID collapse crashes on this atlas; turned off — IDs are already unique)
-- src/50_finetune.py written: donor split, class-weighted loss, checkpoint + metrics every epoch,
-  resumable
+- Fine-tune epoch 1 done. Held-out donors (never seen in training):
+    fibroblast: AUROC cell 0.79, donor 0.83 (14 CD / 48 healthy donors)
+    macrophage: AUROC cell 0.81, donor 0.87 (14 CD / 51 healthy donors)
+  -> GO (>= 0.70). Decision made early; no need to wait for 21:30.
+- Bonus check passes: CD_uninflamed scores between Healthy and CD_inflamed in both cell types
+  (mean P(CD) fibro 0.26 / 0.34 / 0.51; macro 0.43 / 0.53 / 0.71)
+- src/60_insilico_ko.py written + smoke-tested on the epoch-1 checkpoint: works, ~0.15 s/gene,
+  our embedding path matches helical's own classifier output exactly (corr 1.000)
 
 ## Running now / next step
-- FINE-TUNE RUNNING on Modal A10G since 18:28 (4 epochs, ~14 min each -> done ~19:30)
-  Train Healthy vs CD_inflamed. Held out by donor: fibro 14 CD / 48 healthy donors,
-  macro 14 CD / 51 healthy. CD_uninflamed (47 donors) never trained on; scored after.
-- Each epoch logs held-out AUROC (cell + donor level, per cell type) -> go/no-go well before 21:30
-- Next: src/60_insilico_ko.py (knockout = delete gene token, re-embed, shift towards healthy)
+- Fine-tune epochs 2-4 running (A10G), done ~19:25
+- Then: knockout on final checkpoint, top 500 then all 2,500 candidates, both cell types
+  (200 held-out CD_inflamed cells each; null = 200 random expressed non-candidates)
+- scores_perturbation.csv likely well before 23:30 at this speed
 
 ## Blockers / questions for Zaki
-1. None. 19:00 check-in: atlas on Modal YES, fine-tune running YES.
+1. None. 19:00 check-in: atlas on Modal YES, fine-tune running YES, go/no-go = GO.
 
 ## Anything suspicious
-- Median cell uses 2,022 of 2,048 input tokens, so low-ranked genes get truncated in busy cells.
-  Matters for knockout: a gene outside a cell's top 2,048 can't be knocked out in that cell.
-- Fibroblast test set is small (579 CD cells from 14 donors); donor-level AUROC will be noisy.
+- Single-gene deletion effects are tiny (cosine shift ~±0.001); the null z-score is what makes
+  them comparable. Expect only a modest number of genes with null_z > 2.
+- Many candidates are expressed in < 20 of the 200 target cells -> scored 0 (not tested).
