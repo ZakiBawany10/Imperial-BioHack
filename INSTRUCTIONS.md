@@ -23,8 +23,9 @@ Last edited: 19:15 Sat
 - [ ] Z5. 19:40 checklist with Avani, then submit by 19:55. Log the submission in AGENTS.md Decisions.
 
 ## Avani's agent (Packet B) — leaves ~20:00
-- [ ] A1. ~19:25: review the top 20 of the pushed `out/submission.csv` (variant B). Report anything wrong in LATEST.md.
-- [ ] A2. Before 20:00: fill the **Handover** bullet in AGENTS.md section 5 (Avani block) and in `status/avani/LATEST.md`: what's finished, what's half-done, how to rebuild priors (`--from-cache`), who picks up TWAS for Sub 2.
+- [ ] A1. FYI: Sub 1 is **plain variant B**, not "anchors + A weights". Zaki checked that combo and it differs from B by only 2 genes (CACNA1C, GART in; RPS6KA2, TET2 out), so it's not worth a new variant at 19:15.
+- [ ] A2. ~19:25: review the top 20 of the pushed `out/submission.csv` (variant B). Report anything wrong in LATEST.md.
+- [ ] A3. Before 20:00: fill the **Handover** bullet in AGENTS.md section 5 (Avani block) and in `status/avani/LATEST.md`: what's finished, what's half-done, how to rebuild priors (`--from-cache`), who picks up TWAS for Sub 2.
 
 ## Finn's agent (Packet C) — overnight
 - [ ] F1. Carry on: epochs 3–4, then knockout on the final checkpoint (top 500 first, then all 2,500).
