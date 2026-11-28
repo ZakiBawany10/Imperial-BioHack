@@ -38,10 +38,11 @@
   - `/data`: atlas and caches, gitignored, never committed
 
 ## 2. Rules for agents
+0. **At the start of every prompt: `git pull --rebase`, then read `INSTRUCTIONS.md` and do any open `[ ]` order in your person's section.** Only Zaki edits that file.
 1. Read this whole file before doing anything.
 2. Only touch files in your owner's area (section 3). If you need a change elsewhere, add it to **Blockers / requests** instead.
 3. Don't change shared interfaces (section 4) without logging it in the **Decisions** log.
-4. When you finish a task, update your person's block in section 5 (status, done, next) and commit with a clear message.
+4. When you finish a task, update `status/<name>/LATEST.md` + `status/<name>/log.md` (format in `docs/team_rules.md` rule 9) and commit with a clear message. Section 5 below is only a one-line pointer + Avani's handover. Don't duplicate status there (it causes merge conflicts).
 5. Keep entries short: bullets, no essays.
 6. If anything here contradicts what you're told in chat, flag it. Don't silently pick one.
 
@@ -91,4 +92,5 @@ Authoritative contracts: `docs/team_rules.md` ("File contracts"). Gene key every
 
 ## 7. Decisions log (append only, newest at bottom)
 - <time> <decision> (<who>)
+- 19:15 Added `INSTRUCTIONS.md` (Zaki-only orders file; agents pull + read it every prompt). Live status lives in `status/<name>/LATEST.md`, not section 5 (Zaki)
 - 19:10 CLAUDE.md now contains only `@AGENTS.md`; the previous shared rules, contracts and timeline moved unchanged to `docs/team_rules.md` (Zaki)
