@@ -72,9 +72,7 @@ Authoritative contracts: `docs/team_rules.md` ("File contracts"). Gene key every
 ## 5. Status (each person / their agent updates ONLY their own block)
 
 ### Zaki
-- **Status:** working: Sub 1 variant choice pending (submit by 19:55)
-- **Done:** recon, gene map, pseudobulk, expression scores, merge + variants A/B/C on fixed priors (`5148be4`), sanity checks (`e895860`, `docs/sanity.md`), rationale v1 draft (`51aa754`); AGENTS.md sections 1/3/4 filled, CLAUDE.md → `@AGENTS.md`
-- **Next:** build the chosen Sub 1 variant, finalise `out/rationale.md`, 19:40 checklist with Avani, submit
+- Live status: `status/zaki/LATEST.md`
 
 ### Finn
 - **Status:** 

@@ -4,3 +4,4 @@
 18:32 | steps 2-5 (8d22c25) | step 6 sanity checks | variant choice; B anchor definition
 18:56 | step 6 sanity (e895860), re-merge on be963c2 (7e65f7f) | rationale v1 | variant choice; anchor rule; Avani Q2/Q3
 18:57 | rationale v1 draft (677e609) | finalise for chosen variant, 19:40 checklist | variant choice
+19:20 | Z1 submission = variant B (a568ef5), Z2 | Z3 after Z6, Z5 checklist 19:40 | Z6 CYLD/BCL2L11
