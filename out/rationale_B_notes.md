@@ -28,3 +28,25 @@ they were deliberately kept. A further 521 genes from four MSigDB hallmark sets 
 IFN-γ response, inflammatory response, TNF-α signalling via NF-κB) are down-weighted × 0.85
 rather than removed, because generic inflammation markers would otherwise crowd out
 disease-specific mechanisms.
+
+**(c) Worked example: the OSM–OSMR/IL6ST circuit, and why cell type matters.** Oncostatin M
+(OSM) from inflammatory myeloid cells signals through the OSMR–IL6ST (gp130) receptor on
+stromal cells, a pathway linked to anti-TNF non-response in IBD. Our atlas shows the two halves
+of the circuit in different cells: *OSM* is induced in diseased macrophages (log2FC 1.5), while
+its receptor *OSMR* is essentially fibroblast-restricted (expressed in 38% of fibroblasts vs
+<1% of macrophages), rises with disease (log2FC 0.95) and climbs steadily from healthy through
+intermediate to diseased donors. *OSMR* also has strong Crohn's genetic support (genetic
+score 0.95) and a phase 2 IBD antibody (vixarelimab). The co-receptor *IL6ST* is expressed in
+both cell types but scores far higher in fibroblasts (disease-specificity 0.93 vs 0.69 in
+macrophages). This matches the perturbation result in the source study (Immunai/AstraZeneca,
+bioRxiv 2026.02.06.699999): knocking out *IL6ST* in OSM-stimulated fibroblasts was
+anti-fibrotic, whereas the same knockout in macrophages *increased* inflammatory output. The
+same gene can be a good target in one cell and a liability in another, which is why we score
+every candidate per cell type rather than in bulk, and why the rationale names the cell type
+each target should be hit in. (IL6ST also has clinical precedence in IBD: the
+trans-signalling blocker olamkicept succeeded in a phase 2 UC trial, Zhang et al.
+JAMA 2023.)
+<!-- Numbers from scores_expression.csv v1 (cc25b4c) and scores_priors.csv (9471271). Re-check
+     if Zaki re-runs expression. Verify the OSM / anti-TNF non-response claim
+     (West et al., Nat Med 2017) before final. -->
+
