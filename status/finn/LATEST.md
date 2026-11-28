@@ -11,6 +11,8 @@
   Plateaued after epoch 2. Test set: 14 CD + ~50 healthy donors per cell type.
 - CD_uninflamed check PASSES (final): mean P(CD) Healthy / uninflamed / inflamed
     fibro 0.24 / 0.42 / 0.67;  macro 0.39 / 0.57 / 0.79
+- D1 done: drugability re-weighting pushed to branch `drugability` (not main): src/drugability.py,
+  docs/drugability_weighting.md, out/drugability/. Sub 2 only (D2). D3-D7 still open.
 
 ## Running now / next step
 - Knockout launched 19:25 on final checkpoint: top 500 candidates + 200 null genes,
