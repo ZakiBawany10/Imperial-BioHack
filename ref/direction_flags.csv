@@ -1,0 +1,58 @@
+# CURATED HAND-CHECK by Avani (Packet B), 28 Nov 19:35. NOT a systematic rule.
+# Top 100 of out/variants/submission_B.csv reviewed gene by gene; one stated reason each.
+# Flags: inhibiting would plausibly worsen Crohn's (wrong direction), safety, or not a real target
+# (anchor artefacts from incidental IBD-indicated drugs, essential machinery). Feeds Sub 2 / order D5.
+# Read with pandas.read_csv(..., comment='#').
+symbol,ensembl_id,rank_in_B,concern,confidence
+IL2RA,ENSG00000134460,2,wrong direction: IL-2/Treg signalling is protective in IBD; CD25 blockade (basiliximab/daclizumab) failed in UC; low-dose IL-2 is the therapeutic direction,medium
+PTPRC,ENSG00000081237,6,not a selective target: CD45 is pan-leukocyte; blocking it is broad immunosuppression/lymphodepletion,medium
+FCGR2B,ENSG00000072694,9,wrong direction: inhibitory Fc receptor; blocking it increases immune activation; agonism is the therapeutic direction,high
+KSR1,ENSG00000141068,10,"not a real target: scaffold pseudokinase, no catalytic activity to drug; genetics-driven",medium
+BCL2L11,ENSG00000153094,11,wrong direction: BIM is pro-apoptotic and deletes activated T cells; inhibiting it prolongs effector survival,medium
+CYLD,ENSG00000083799,13,wrong direction: deubiquitinase that restrains NF-κB; loss causes inflammation; inhibition would worsen disease,high
+CD244,ENSG00000122223,14,weak target: 2B4 has activating and inhibitory roles on NK/T cells; direction unclear; lymphocyte gene mislabelled macrophage,low
+RELT,ENSG00000054967,17,weak target: orphan TNFR-family member with little functional biology; genetics-driven,low
+SMURF1,ENSG00000198742,20,direction unclear: E3 ligase degrading SMADs/BMP receptors; effect of inhibition on fibrosis vs inflammation uncertain,low
+PRDM1,ENSG00000057657,22,wrong direction + not druggable: Blimp-1 is a transcription factor; PRDM1 loss in T cells/epithelium causes colitis,medium
+FADS1,ENSG00000149485,25,weak target: fatty-acid desaturase GWAS gene; no therapeutic rationale in CD,low
+UBE2L3,ENSG00000185651,26,not a real target: broadly essential E2 ubiquitin-conjugating enzyme (LUBAC partner); toxicity likely,medium
+DCBLD1,ENSG00000164465,27,weak target: poorly characterised GWAS-locus gene,low
+IL6R,ENSG00000160712,28,safety: IL-6 blockade is linked to intestinal perforation; tocilizumab not used in CD,medium
+PTPN2,ENSG00000175354,31,wrong direction: phosphatase that restrains JAK-STAT/IFN-γ; CD risk alleles are loss-of-function; inhibitors are for cancer immunotherapy,high
+TSPAN14,ENSG00000108219,32,"weak target: GWAS-locus tetraspanin, no therapeutic rationale",low
+SLC39A11,ENSG00000133195,33,"weak target: GWAS-locus zinc transporter, no therapeutic rationale",low
+GPR65,ENSG00000140030,36,"wrong direction: CD risk variant (I231L) is loss-of-function; agonism, not inhibition, is the hypothesis",high
+PPIF,ENSG00000108179,39,weak target: cyclophilin D (mitochondrial permeability); no CD rationale,low
+CSF2RB,ENSG00000100368,41,"wrong direction: as CSF2RA (shared GM-CSF/IL-3/IL-5 receptor β); stimulation, not blockade, was the CD hypothesis",medium
+TET2,ENSG00000168769,43,wrong direction: epigenetic tumour suppressor; loss drives inflammation and clonal haematopoiesis,high
+RBX1,ENSG00000100387,51,anchor artefact: core cullin-RING ubiquitin machinery; enters via thalidomide/IMiD drugs; not a real target,high
+CSF2RA,ENSG00000198223,53,wrong direction: GM-CSF is protective in CD (anti-GM-CSF autoantibodies in CD; sargramostim trialled as therapy),medium
+PTGS2,ENSG00000073756,54,wrong direction: COX-2 inhibitors (NSAIDs) can flare IBD; anchor from NSAID indications,high
+HMGCR,ENSG00000113161,55,anchor artefact: statin target; no CD mechanism,medium
+ELANE,ENSG00000197561,56,anchor artefact: neutrophil elastase; weak CD rationale,low
+PTGS1,ENSG00000095303,57,wrong direction: NSAIDs cause mucosal injury and IBD flares; anchor artefact,high
+GHR,ENSG00000112964,61,"anchor artefact: growth hormone trialled for CD nutrition/healing; agonist direction, not a target to inhibit",medium
+TLR9,ENSG00000239732,67,wrong direction: cobitolimod (UC) is a TLR9 agonist; inhibiting TLR9 is the opposite of the trialled therapy,high
+MC2R,ENSG00000185231,70,anchor artefact: ACTH receptor (corticotropin); agonist direction,medium
+PPAT,ENSG00000128059,71,"anchor artefact: purine synthesis target of thiopurine metabolites; antiproliferative, not a CD mechanism",low
+S1PR4,ENSG00000125910,73,anchor artefact: bystander of S1P modulators (ozanimod/etrasimod act via S1PR1/5),medium
+CUL4A,ENSG00000139842,75,anchor artefact: CRL4 ubiquitin ligase core via IMiDs; not a real target,high
+NCBP1,ENSG00000136937,76,"anchor artefact: nuclear cap-binding complex; essential, not a drug target",high
+PPARA,ENSG00000186951,78,anchor artefact: fibrate target; agonist direction,medium
+DDB1,ENSG00000167986,79,"anchor artefact: CRL4 adaptor via IMiDs; essential, not a real target",high
+NCBP2,ENSG00000114503,81,"anchor artefact: nuclear cap-binding complex; essential, not a drug target",high
+ATP4A,ENSG00000105675,83,anchor artefact: proton-pump inhibitor target; acid suppression is not a CD mechanism,high
+ATP4B,ENSG00000186009,84,anchor artefact: proton-pump subunit; as ATP4A,high
+CD3E,ENSG00000198851,86,safety/history: anti-CD3 (visilizumab) failed in UC with toxicity; pan-T-cell target,low
+CNR1,ENSG00000118432,87,wrong direction: cannabinoid trials use CB1 agonists; inhibition is the opposite,medium
+GIPR,ENSG00000010310,88,"anchor artefact: incretin receptor; agonist drugs, metabolic not CD mechanism",medium
+GLP1R,ENSG00000112164,89,"anchor artefact: incretin receptor; agonist direction, metabolic indication",medium
+GUCY2C,ENSG00000070019,90,wrong direction: linaclotide is an agonist; GUCY2C loss increases intestinal inflammation susceptibility,medium
+MS4A1,ENSG00000156738,92,wrong direction: rituximab B-cell depletion failed in UC and can trigger colitis,medium
+NTSR1,ENSG00000101188,93,weak target: neurotensin receptor; weak CD rationale,low
+SLC5A2,ENSG00000140675,94,anchor artefact: SGLT2 (kidney glucose transporter); no CD mechanism,high
+SLC6A2,ENSG00000103546,95,anchor artefact: noradrenaline transporter (antidepressant target); no CD mechanism,high
+SLC6A3,ENSG00000142319,96,anchor artefact: dopamine transporter; no CD mechanism,high
+VDR,ENSG00000111424,97,wrong direction: vitamin D receptor agonism is the hypothesis; VDR loss worsens colitis,medium
+XDH,ENSG00000158125,98,anchor artefact: allopurinol target (co-prescribed with thiopurines); not a CD mechanism,high
+CRBN,ENSG00000113851,100,"anchor artefact: cereblon (IMiD binding); thalidomide's CD effect is via TNF, not CRBN as a target",medium
