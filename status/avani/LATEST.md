@@ -1,8 +1,9 @@
 # Avani (Packet B: priors): status
 
-Updated: 18:53
+Updated: 19:02
 
 ## Done since last update
+- Rationale notes (d): 2-sentence direction-of-effect limitation, CYLD + BCL2L11 (36c9f55)
 - West et al. Nat Med 2017;23(5):579-589 verified, cited in worked example (212a815); trend now "across donor groups" (a7c7962)
 - **Tractability bug fixed (be963c2). Please re-run merge.** Surface rule counted peripheral/cytoplasmic "cell membrane" proteins. 1,472 genes receptor_enzyme -> other; all known targets unchanged; contract OK. In your top 20: SNX20, ERRFI1, LPP drop to x0.5 (NOD2 #36 too: intracellular, correct)
 - 7b variant review below (done on pre-fix priors)
@@ -19,9 +20,9 @@ Its cost (IL6ST to #102, 27 cell-type ties) is smaller than A/C missing IL23A/IT
 
 ## Running now / next
 - TWAS: SKIPPED for Sub 1 (no xlsx by 18:50 cut-off). Can add for Sub 2 if the file arrives
+- ~19:20 review new top 20 of out/submission.csv (anchors + A weights), once pushed
 - 19:40 checklist with Zaki
 
 ## Questions for Zaki
-1. Re-merge on be963c2 before choosing a variant?
-2. Demote loss-of-function / wrong-direction genes (CYLD, BCL2L11) via a small cited list, like the overrides? (~10 min)
-3. Label lymphocyte genes "immune (non-myeloid)" in the annotated file/rationale, instead of "macrophage"?
+(none open; re-merge done 7e65f7f, no demotion list, relabelling with Zaki's agent)
+- Note: post-fix B is stronger still (smoke 8/9, IL6ST back to #37)
