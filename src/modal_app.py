@@ -105,21 +105,25 @@ def inspect_helical():
             print("module:", m.name)
     from helical.models.geneformer import GeneformerConfig
     print("GeneformerConfig", inspect.signature(GeneformerConfig))
+    import torch.nn as nn
+    base = set(dir(nn.Module))
     for name in ("Geneformer", "GeneformerFineTuningModel"):
         obj = getattr(gf, name, None)
         if obj is None:
             continue
         print(f"\n== {name}{inspect.signature(obj)}")
         for meth, fn in inspect.getmembers(obj, inspect.isfunction):
-            if not meth.startswith("_"):
+            if not meth.startswith("_") and meth not in base:
                 print(f"  .{meth}{inspect.signature(fn)}")
-    try:
-        mc = importlib.import_module("helical.models.geneformer.geneformer_config")
-        src = inspect.getsource(mc)
-        i = src.find("model_name")
-        print("\nconfig source excerpt:\n", src[max(0, i - 200): i + 2500])
-    except Exception as e:  # noqa: BLE001
-        print("config source unavailable:", e)
+    ft = getattr(gf, "GeneformerFineTuningModel", None)
+    if ft is not None:
+        for meth in ("__init__", "train", "get_outputs"):
+            print(f"\n---- source {meth} ----\n", inspect.getsource(getattr(ft, meth))[:3500])
+    import helical.models.geneformer.model as gm
+    src = inspect.getsource(gm)
+    for key in ("def process_data", "def get_embeddings"):
+        i = src.find(key)
+        print(f"\n---- {key} ----\n", src[i: i + 2500])
 
 
 @app.local_entrypoint()

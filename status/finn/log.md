@@ -2,3 +2,4 @@
 17:55 | modal login OK | GPU hello-world | Modal needs payment method before GPU (Finn adding)
 17:53 | Modal billing confirmed (credits + $50 limit) | GPU hello-world, atlas to volume | none
 18:07 | GPU test passed (A10); helical image built; modal_app.py data funcs | atlas to volume, subset, fine-tune script | none
+18:30 | atlas on Modal, subset 46k cells, tokenised; fine-tune launched 18:28 (A10G) | epoch metrics, then knockout script | none
