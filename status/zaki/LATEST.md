@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 18:56
+Updated: 18:57
 
 ## Done since last update
 - Step 6 sanity checks -> docs/sanity.md (e895860). Arithmetic, markers (10/10), direction (12/12),
@@ -29,7 +29,7 @@ Updated: 18:56
 | **novel (phase 0)** | 42 | 40 | 20 | 41 |
 
 ## Next step
-- Rationale v1 (out/rationale.md) for the chosen variant; 19:40 checklist; submit by 19:55.
+- Rationale v1 drafted in out/rationale.md (677e609); variant sentence in [brackets]. Then 19:40 checklist, submit by 19:55.
 
 ## Questions for Zaki
 1. Which variant for Sub 1? Avani: B. Me: B is now defensible (8/9 smoke, IL6ST kept at 37),
