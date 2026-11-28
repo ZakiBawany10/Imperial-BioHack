@@ -1,8 +1,9 @@
 # Avani (Packet B: priors): status
 
-Updated: 17:51
+Updated: 18:12
 
 ## Done since last update
+- West et al. Nat Med 2017;23(5):579-589 verified (Crossref, doi:10.1038/nm.4307); worked example now cites it (212a815)
 - B1 gene reference `ref/ot_targets.csv`, 19,256 protein-coding genes (3cb8bdc)
 - B2/B4/B5/B7 `scores/scores_priors.csv`, contract OK (c938d76)
 - B6 blacklist: 7,248 IDs, histones 115 (HGNC group only), RPS6K kinases kept; soft down-weight 521 (28fe564)
@@ -13,11 +14,11 @@ Updated: 17:51
 - TWAS SKIPPED: PMC blocks scripted downloads, xlsx not downloaded by 17:45; twas_hit = 0 for all genes; rationale sentence updated
 
 ## Running now / next
-- Idle until 7b (~19:15: review top 20 of out/submission_annotated.csv), then 8 (19:40 checklist)
+- TWAS (due 18:45): waiting for Avani's manual xlsx download into data/twas/, then parse, rebuild --from-cache, push
+- 7b (~18:45): top-20 review of each variant in out/variants/ once Zaki pushes them
 
 ## Questions for Zaki
-1. TWAS: want me to add it for Sub 2 if Avani downloads the xlsx later? (~15 min, only touches score_genetic)
-2. Worked example cites OSM / anti-TNF non-response (West et al., Nat Med 2017) from memory. OK to verify-and-keep, or drop?
+(none open; Q1 TWAS and Q2 West et al. answered)
 
 ## Suspicious / worth knowing
 - Genetics = 0 for TNF, IL23A, JAK1, JAK3, ITGB7, S1PR1 (OT direct). They are carried by clinical = 1.0.
