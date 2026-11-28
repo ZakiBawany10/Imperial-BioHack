@@ -1,2 +1,3 @@
 17:45 | A1-A4 pushed, status rule added | write src/merge.py | awaiting go-ahead on merge; TWAS status
 17:53 | A5 merge + first top 100 (3bac515) | review top 20, 19:40 checklist, rationale v1 | TNF/JAK1/IL23A/S1PR1 outside top 100; monocyte genes
+18:31 | step 1 variants A/B/C (f6ffcac) | step 5, step 6 sanity checks | B anchor definition; which variant for Sub 1
