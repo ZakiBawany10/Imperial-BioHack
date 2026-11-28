@@ -51,6 +51,17 @@ Packet files: `docs/packet_A_lead.md`, `docs/packet_B_priors.md`, `docs/packet_C
 6. Commit small and often: `git pull --rebase && git add <your files> && git commit && git push`.
 7. `data/` is gitignored (atlas, caches). Small reference lists we must share go in `ref/`.
 8. If something blocks you for 20+ minutes, tell Zaki in person. Don't silently re-plan.
+9. **Status reporting.** After finishing ANY prompt or milestone, before going idle:
+   1. Overwrite `status/<name>/LATEST.md` (`<name>` = zaki, avani or finn; max ~25 lines, plain
+      English) with:
+      - Updated: HH:MM
+      - Done since last update (bullets, with commit hashes)
+      - Running now / next step
+      - Blockers or questions for Zaki (numbered, so they can be answered by number)
+      - Anything suspicious in the results
+   2. Append one line to `status/<name>/log.md`: `HH:MM | done | next | blockers`
+   3. `git pull --rebase`, commit ONLY your status folder plus your own work files, push.
+   Never edit another person's status folder.
 
 ## File contracts (authoritative — `src/check_contract.py` enforces these)
 
