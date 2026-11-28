@@ -81,9 +81,9 @@ Authoritative contracts: `docs/team_rules.md` ("File contracts"). Gene key every
 - **Next:** 
 
 ### Avani
-- **Status:** 
-- **Done:** 
-- **Next:** 
+- **Status:** working: waiting for new `out/submission.csv` (anchors + A weights) to review top 20
+- **Done:** `scores/scores_priors.csv` contract OK (tract fix `be963c2`, overrides `9471271`); blacklist + soft down-weight (`28fe564`); offline rebuild `python3 src/40_priors.py --from-cache` (`0faed98`); rationale notes a–d (`36c9f55`); variant review in `status/avani/LATEST.md`. TWAS skipped for Sub 1
+- **Next:** top-20 review of new submission (~19:20), 19:40 checklist with Zaki, handover when asked
 - **Handover (fill in before leaving):** what's finished, what's half-done, where it is, how to run it, who picks it up
 
 ## 6. Blockers / requests
