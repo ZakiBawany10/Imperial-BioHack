@@ -8,7 +8,7 @@
 > If an order is unclear or conflicts with AGENTS.md / your packet, put a question in your
 > LATEST.md "Questions for Zaki" and carry on with the rest.
 
-Last edited: 19:27 Sat
+Last edited: 19:36 Sat
 
 ---
 
@@ -26,11 +26,12 @@ Last edited: 19:27 Sat
 ## Avani's agent (Packet B) — leaves ~20:00
 - [ ] A1. FYI: Sub 1 is **plain variant B**, not "anchors + A weights". Zaki checked that combo and it differs from B by only 2 genes (CACNA1C, GART in; RPS6KA2, TET2 out), so it's not worth a new variant at 19:15.
 - [ ] A2. ~19:25: review the top 20 of the pushed `out/submission.csv` (variant B). Report anything wrong in LATEST.md.
-- [ ] A3. Before 20:00: fill the **Handover** bullet in AGENTS.md section 5 (Avani block) and in `status/avani/LATEST.md`: what's finished, what's half-done, how to rebuild priors (`--from-cache`), who picks up TWAS for Sub 2.
+- [x] A3. Done — handover written in AGENTS.md section 5 and `status/avani/LATEST.md`.
 
-- [ ] A4. **TWAS, now — highest priority, nobody else can do it.** Avani downloads the supplementary xlsx by hand from PMC8864630 into `data/twas/` (PMC blocks scripts), then parse CD/IBD-significant genes into `ref/twas_devall2022.csv` (symbol, ensembl_id, trait, tissue). Commit + push that file. **Do NOT rebuild `scores/scores_priors.csv`** — frozen until Sub 1 is in (~19:55); `twas_hit` stays 0 for Sub 1. Put the exact rebuild command in your status file for Zaki's agent to run afterwards.
+- [x] ~~A4. TWAS~~ — **CANCELLED by Zaki 19:35. TWAS is dropped entirely, Sub 1 and Sub 2.** Don't download it, don't build `ref/twas_devall2022.csv`, don't spend any more time on it. Reasons: it's IBD-wide not Crohn's-specific, it only acts as a 0.5 floor so it can only lift genes with weak/no OT genetics, the decisions log notes TWAS over-calls, and the anchors already carry the 6 known targets that have zero OT genetics. `twas_hit` stays 0 everywhere; the code handles the missing file by design. The rationale's existing "TWAS was skipped" sentence stays as it is — reword it from "could not be retrieved in time" to a deliberate exclusion for Sub 2.
 - [ ] A5. `ref/direction_flags.csv` (symbol, ensembl_id, rank_in_B, concern, confidence) for every gene in the top 100 of variant B where inhibiting it would plausibly worsen Crohn's or it isn't a real target. CYLD #13, BCL2L11 #11, KSR1 #10, SMURF1 #20 already flagged — work through the rest, one short reason each. Header must say it's a curated hand-check, not a rule. Feeds Sub 2 + order D5.
-- [ ] A6. If only one of A4/A5 fits before you leave, do A4.
+- [ ] A6. **With your remaining time before 20:00: write up the `clin_ibd` co-medication fix properly** — this is worth far more than TWAS and you're the only one who understands it. In `docs/clin_ibd_fix.md`: what OT does wrong (trial indication attached to every drug in the trial), which 22 anchors it lets in, the exact change needed in `src/40_priors.py` (credit only the drug's own row-level indication list, report stage only for those pairs), and whether `--from-cache` has the row-level data or it needs a re-pull. Don't make the change — scores are frozen and it's Sub 2 work.
+- [ ] A7. Also update your Handover in AGENTS.md section 5: TWAS is cancelled, not pending. Replace that half-done item with the clin_ibd fix.
 
 ## Drugability re-weighting (whoever wrote it — Avani or Finn)
 - [ ] D1. **Push it, on a branch, not `main`:** `src/drugability.py`, `docs/drugability_weighting.md`, `out/drugability/`. None of it is on `main`, so nobody else can see or run it. Don't touch `src/merge.py` (Zaki's).
