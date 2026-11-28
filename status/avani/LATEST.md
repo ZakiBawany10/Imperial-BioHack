@@ -1,6 +1,6 @@
 # Avani (Packet B: priors): status
 
-Updated: 18:37
+Updated: 18:53
 
 ## Done since last update
 - West et al. Nat Med 2017;23(5):579-589 verified, cited in worked example (212a815); trend now "across donor groups" (a7c7962)
@@ -18,7 +18,7 @@ Pick: **B.** Hidden list is genetic/clinical evidence, and B gets 7/9 smoke targ
 Its cost (IL6ST to #102, 27 cell-type ties) is smaller than A/C missing IL23A/ITGB7 entirely.
 
 ## Running now / next
-- TWAS: still no xlsx in data/twas/ (18:37). Cut-off 18:50, otherwise it stays skipped for Sub 1
+- TWAS: SKIPPED for Sub 1 (no xlsx by 18:50 cut-off). Can add for Sub 2 if the file arrives
 - 19:40 checklist with Zaki
 
 ## Questions for Zaki
