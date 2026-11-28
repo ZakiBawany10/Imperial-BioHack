@@ -1,31 +1,26 @@
 # Finn (Packet C: models): status
 
-Updated: 19:33
+Updated: 19:50
 
 ## Done since last update
-- F1 done: fine-tune finished (epoch 4 final; held-out AUROC fibro 0.82 cell / 0.87 donor, macro 0.81 / 0.92).
-  Knockout run on final checkpoint: top 500, then all 2,500 candidates, both cell types.
-- F2 done: `scores/scores_perturbation.csv` (5,000 rows, check_contract OK) + `out/model_report.md`.
-  Pushed 19:33, before the 19:35 freeze. Not read by Sub 1's merge.
-- F3: this update.
-- D1-D6 done on branch `drugability` (f9e38b3): B baseline, floor 0.7, collagen halving removed, direction flags
-  described as a curated list. Not on main.
+- Drugability v2 on branch `drugability` (11d3fb1). Not on main, not in any submission. Doc: `docs/drugability_weighting.md`.
+  - New: DepMap essential rule (OT isEssential; kept only if phase>=3 immune drug: keeps DHFR/IMPDH2), replaces regex.
+  - New: uses Avani's `ref/direction_flags.csv`, but only flags artefact/not-a-target genes WITHOUT genetics (21 genes:
+    PPIs, SGLT2, IMiD machinery, NCBP1/2...). Genetics-backed flags (GPR65, PTPN2, IL2RA, CYLD) kept + modality note.
+  - New: `src/drugability_eval.py`, 15 variants scored vs 7 proxy lists (OT CD/UC/IBD + 43 pursued IBD targets).
+- Earlier: F1-F3 done (KO 2,500 x 2, scores_perturbation.csv + model_report.md).
 
-## Results
-- null_z > 2: 23 genes (fibroblast), 45 (macrophage). 747 / 817 genes have score > 0; the rest not tested (<20 cells).
-- Spearman rho vs score_disease: 0.16 fibro, 0.17 macro (all genes); about 0 among scored genes only.
+## Results (recommended v2, floor 0.7, vs B alone)
+- smoke 8 -> 8; pursued 33 -> 34; OT top100 35 -> 37; top200 51 -> 54; genetic 34 -> 43; clinical-proxy 46 -> 37.
+- novel 20 -> 25; fibro/macro/tie 23/50/27 -> 30/52/18. Applying ALL 52 flags is worse on every proxy.
+- P2Rank skipped: only 4 genes near the cut-off lack pocket evidence in OT.
 
 ## Next
-- Drugability: D7 agreed. Zaki decides adoption for Sub 2. Wait for ref/direction_flags.csv (A5) to replace my 4 flags.
-- Optional: Tahoe-x1 centrality; stronger null (more random genes). Hard abort stays 02:00 (not needed).
+- Zaki decides adoption for Sub 2. Re-run `drugability_eval.py` on final Sub 2 weights (with perturbation).
 
-## Blockers / questions for Zaki
-1. Perturbation weight in Sub 2: 0.20 as planned or 0.10? (see Suspicious)
-2. Collagens (D4): halving removed. Without anchors they would enter at ranks 62-84; keep them out or in?
+## Questions for Zaki
+1. Adopt v2 for Sub 2? Main risk: if the hidden list is mechanical OT clinical evidence, the 21 artefacts were hits.
+2. Perturbation weight in Sub 2: 0.20 or 0.10 (top KO genes are mostly IFN / immediate-early)?
 
 ## Anything suspicious
-- Top perturbation genes are interferon / immediate-early genes (STAT1, GBP1, IFITM3, FOS, B2M, HLA-B). 8 of the
-  fibro top 20 and 5 of the macro top 20 are in the soft-downweight set. The model mostly uses the inflammation
-  signature. Shifts rest on a median of ~50 cells.
-- I launched a duplicate knockout run by mistake (another session had already started one). Same settings and seed;
-  not compared, no known harm.
+- Old 3-bucket tract_multiplier (0.5 for "other") is harsher than v2's floor 0.7: CCL2 121 -> 11, CCL11 24 -> 4.

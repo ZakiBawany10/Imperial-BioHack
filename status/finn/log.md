@@ -9,3 +9,4 @@
 19:27 | D1: drugability pushed to branch `drugability` (not main) | D3-D7 for Sub 2; KO running | none
 19:33 | F1+F2 done: KO 2,500 genes, scores_perturbation.csv + model_report.md pushed; D1-D6 on branch | Zaki decides perturbation weight + drugability adoption | none
 19:35 | KO done all 2,500 x 2; scores_perturbation.csv (contract OK) + model_report.md pushed | model layer done; ready for Sub 2 merge | none
+19:50 | drugability v2 on branch (11d3fb1): essential rule, Avani flags (artefact mode), proxy eval | Zaki decides Sub 2 adoption | none
