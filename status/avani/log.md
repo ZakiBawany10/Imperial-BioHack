@@ -1,2 +1,3 @@
 17:51 | B1-B7 + overrides + rationale (a-c) pushed; TWAS skipped | wait for 7b at 19:15 | none (2 questions in LATEST)
 18:12 | West et al. citation verified (212a815) | TWAS parse once xlsx lands; 7b variants review | waiting on manual TWAS download
+18:37 | tract fix be963c2 + 7b variant review (pick B) | TWAS by 18:50 else skip; 19:40 checklist | Zaki: re-merge on be963c2; 2 more Qs in LATEST
