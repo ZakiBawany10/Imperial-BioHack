@@ -3,8 +3,8 @@
 Standalone and non-invasive: reads existing files, writes only to out/drugability/. It does NOT edit
 merge.py or scores/. Run from the repo root:
 
-    .venv/Scripts/python.exe src/drugability.py                # default floor 0.4
-    .venv/Scripts/python.exe src/drugability.py --floor 0.6    # gentler (compresses the multiplier)
+    .venv/Scripts/python.exe src/drugability.py                # default floor 0.7
+    .venv/Scripts/python.exe src/drugability.py --floor 0.4    # strong: multiplier range exceeds the whole top-100 score spread
     .venv/Scripts/python.exe src/drugability.py --no-direction # drop the curated direction flags
 
 Idea: "most likely to succeed as interventions" = the target can be hit AND hitting it is a sane
@@ -17,8 +17,8 @@ thing to do. Per gene (Open Targets tractability labels, already cached in ref/o
     class_factor  protein-family prior for the small-molecule and PROTAC routes only (GPCR/kinase/
                   protease/ion channel 1.0 ... transcription factor 0.6). Not applied to antibodies,
                   which only need the protein to be reachable.
-    safety        x0.5 for essential / housekeeping machinery (proteasome, actin, polymerases...):
-                  "tractable" but toxic. Optional ref/depmap_common_essentials.txt (one symbol per
+    safety        essential / housekeeping machinery (proteasome, actin, polymerases...) is EXCLUDED
+                  outright (multiplier 0): "tractable" but toxic. A soft penalty did not keep ACTB out. Optional ref/depmap_common_essentials.txt (one symbol per
                   line) extends this list if someone downloads it.
     direction     curated flags where inhibiting the gene is expected to worsen disease.
 
@@ -55,9 +55,8 @@ PR_WEAK = 0.20          # ubiquitination / half-life labels alone: 11k genes car
 AB_SURFACE_HIGH = 0.80  # TM/signal peptide + high-confidence membrane location
 AB_SURFACE = 0.60       # surface-annotated, lower confidence
 AB_SECRETED = 0.70      # soluble ligand: antibodies work well (TNF, IL-23, IL-12/23)
-ESSENTIAL_RE = (r"^PSM[ABCD]\d+$|^ACT[BG]1$|^TUB[AB]\w*$|^POLR\d\w*$|^EIF\d\w*$|^EEF\d\w*$|^CCT\d\w*$"
-                r"|^CUL1$|^MCM\d$|^RAN$|^TOP2A$|^ATP1[AB]\d$|^HSP90\w+$|^SF3B\d$|^SNRP\w+$"
-                r"|^COL\d+A\d$")  # last: structural ECM collagens (OT "other clinical" label is a collagen-product artefact)
+ESSENTIAL_RE = (r"^PSM[ABCD]\d+$|^ACT[BG]1?$|^TUB[AB]\w*$|^POLR\d\w*$|^EIF\d\w*$|^EEF\d\w*$|^CCT\d\w*$"
+                r"|^CUL1$|^MCM\d$|^RAN$|^TOP2A$|^ATP1[AB]\d$|^HSP90\w+$|^SF3B\d$|^SNRP\w+$")
 ESSENTIAL_FACTOR = 0.5
 MULTI_ROUTE_BONUS = 0.05  # per extra independent route scoring >= 0.5, tier capped at 1.0
 
@@ -71,8 +70,9 @@ CLASS_FACTORS = [
 ]
 CLASS_DEFAULT = 0.75    # unclassified / adaptors / scaffolds
 
-# Inhibiting these is expected to worsen disease or they are not usable targets (Avani's 7b review,
-# status/avani/LATEST.md). Judge each; use --no-direction to ignore.
+# CURATED EXCLUSION LIST, not a rule: four genes hand-checked from the top 20 where inhibition would
+# plausibly worsen Crohn's or the gene is not a real target, one stated reason each (Avani's 7b review).
+# Avani's ref/direction_flags.csv (order A5) is the fuller version and should replace this dict.
 DIRECTION_FLAGS = {"CYLD": ("negative regulator of NF-kB; inhibition would worsen inflammation", 0.5),
                    "BCL2L11": ("pro-apoptotic BIM; 'ion channel' tractability is a ChEMBL artefact", 0.5),
                    "ERRFI1": ("EGFR feedback brake; inhibition de-represses EGFR", 0.7),
@@ -152,12 +152,13 @@ def build_scores(floor: float, direction: bool) -> pd.DataFrame:
     df["safety_factor"] = np.where(df.essential == 1, ESSENTIAL_FACTOR, 1.0)
     df["drug_score"] = (df.tier * df.safety_factor * df.direction_factor).round(4)
     df["drug_multiplier"] = np.where(df.tier > 0, floor + (1 - floor) * df.drug_score, 0.0).round(4)
+    df.loc[df.essential == 1, "drug_multiplier"] = 0.0  # essential/housekeeping: explicit exclusion, not a soft penalty
     return df
 
 
-def rerank(drug: pd.DataFrame, floor: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+def rerank(drug: pd.DataFrame, floor: float, anchors: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(baseline, drug-weighted), both full rankings with a 'rank' column; same weights and filters."""
-    base = merge.build_ranking(dict(merge.WEIGHTS))
+    base = merge.build_ranking(dict(merge.WEIGHTS), anchors=anchors)
     new = base.merge(drug[["ensembl_id", "best_route", "n_routes", "tier", "class_factor",
                            "safety_factor", "direction_factor", "drug_score", "drug_multiplier"]],
                      on="ensembl_id", validate="one_to_one")
@@ -167,14 +168,20 @@ def rerank(drug: pd.DataFrame, floor: float) -> tuple[pd.DataFrame, pd.DataFrame
     new["final_score"] = weighted * new.drug_multiplier * soft
     new = new[new.drug_multiplier > 0].sort_values(["final_score", "symbol"], ascending=[False, True])
     new["rank_old"] = new["rank"]
+    if anchors:  # same rule as merge.py variant B: IBD indication at phase >= 3 is forced into the top 100
+        new["anchor"] = (new.score_clinical >= merge.ANCHOR_MIN_CLINICAL).astype(int)
+        fill = new[new.anchor == 0].head(merge.TOP_N - int(new.anchor.sum())).index
+        keep = new.index.isin(fill) | (new.anchor == 1).values
+        new = pd.concat([new[keep], new[~keep]])
     new["rank"] = np.arange(1, len(new) + 1)
     return base, new.reset_index(drop=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--floor", type=float, default=0.4, help="multiplier for a drug_score of 0 (default 0.4)")
+    ap.add_argument("--floor", type=float, default=0.7, help="multiplier for a drug_score of 0 (default 0.7; 0.4 acts as a filter, see docs)")
     ap.add_argument("--no-direction", action="store_true")
+    ap.add_argument("--no-anchors", action="store_true", help="compare against the no-anchor pipeline instead of variant B")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -184,7 +191,7 @@ def main() -> None:
     print(drug[drug.tier > 0].drug_multiplier.describe().round(3).to_string())
     print("\nbest route:", drug[drug.tier > 0].best_route.value_counts().to_dict())
 
-    base, new = rerank(drug, args.floor)
+    base, new = rerank(drug, args.floor, anchors=not args.no_anchors)
     top_old, top_new = base.head(100), new.head(100)
     new.to_csv(OUT / "ranking_full_drugweighted.csv", index=False)
     top_new[["rank", "symbol"]].rename(columns={"symbol": "gene"}).to_csv(OUT / "submission_drugweighted.csv", index=False)
@@ -192,7 +199,7 @@ def main() -> None:
 
     entered = sorted(set(top_new.symbol) - set(top_old.symbol))
     left = sorted(set(top_old.symbol) - set(top_new.symbol))
-    print(f"\n=== top 100 vs current pipeline ===\nenter ({len(entered)}): {entered}\nleave ({len(left)}): {left}")
+    print(f"\n=== top 100 vs baseline (variant B unless --no-anchors) ===\nenter ({len(entered)}): {entered}\nleave ({len(left)}): {left}")
     smoke = ["TNF", "TNFSF15", "ITGA4", "IL23A", "IL12B", "JAK1", "IL6ST", "OSMR", "IL11"]
     r_old = base.set_index("symbol")["rank"]
     r_new = new.set_index("symbol")["rank"]
@@ -204,6 +211,8 @@ def main() -> None:
 
     m = lambda d: d.merge(drug[["ensembl_id", "drug_score"]], on="ensembl_id", suffixes=("_x", ""))["drug_score"]
     print(f"\nmean drug_score of top 100: {m(top_old).mean():.3f} -> {top_new.drug_score.mean():.3f}")
+    nov = lambda d: int((d.clin_max_phase == 0).sum())
+    print(f"novel (phase 0) genes in top 100: {nov(top_old)} -> {nov(top_new)}")
     print("route mix top 100:", top_new.best_route.value_counts().to_dict())
     print("cell types top 100:", top_old.cell_type.value_counts().to_dict(), "->",
           top_new.cell_type.value_counts().to_dict())
