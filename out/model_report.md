@@ -139,3 +139,22 @@ numbers `out/direction_summary.json`.
 - **Extended knockout:** `scores/scores_perturbation.csv` now 5,204 rows = the 2,500 run + 102 Sub 2
   genes per cell type never tested before (z vs the old null; `run` column says which). Score
   re-rank-normalised per cell type over the combined table.
+
+## Does the knockout separate known IBD targets? (Sub 2 check)
+Code: `python src/62_ko_known_targets.py [perturbation file]` (read-only). Known targets = the 43-gene
+PURSUED list in `src/drugability_eval.py` (approved / trialled IBD drug targets). Per cell type: rows with
+null `null_z` dropped (gene in < 20 of 200 target cells), AUROC of `null_z` for known targets vs all other
+tested genes, two-sided permutation p (2,000 label shuffles, seed 0).
+
+| knockout file | cell type | genes tested | **known targets n** | AUROC | permutation p |
+|---|---|---|---|---|---|
+| 2,500-gene run (commit 9328c33) | fibroblast | 1,728 | **8** | 0.64 | 0.18 |
+| 2,500-gene run (commit 9328c33) | macrophage | 1,642 | **14** | 0.50 | 0.95 |
+| current `scores_perturbation.csv` (2,500 + Sub 2 genes) | fibroblast | 1,770 | **12** | 0.61 | 0.20 |
+| current `scores_perturbation.csv` (2,500 + Sub 2 genes) | macrophage | 1,683 | **18** | 0.53 | 0.72 |
+
+**Conclusion: underpowered, so we could not show that the knockout ranking separates known targets.** With
+only 8-18 known targets testable per cell type, an AUROC of 0.6 cannot be told apart from chance; this is not
+evidence that the model fails. Most known targets cannot be tested at all (fewer than 20 of 200 cells express
+them: TNF, IL23A, IL12B, S1PR1...), which is why n is small. This is why the knockout is weighted 0.10 and
+reported as a supporting signal, not used to pick genes.
