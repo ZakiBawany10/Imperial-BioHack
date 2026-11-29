@@ -1,4 +1,4 @@
 symbol,ensembl_id,reason
 GPR35,ENSG00000178623,"Druggable GPCR with strong Crohn's genetics (Open Targets CD 0.89); detected in 14% of macrophages. No IBD drug yet, so not a clinical anchor."
-IL7R,ENSG00000168685,"Phase 2 anti-IL-7R antibody (lusvertikimab, UC); largest disease rise in fibroblasts of any gene passing the 10% filter (log2FC +2.3); +2.9 in macrophages, where it is below the filter (6% of cells)."
+IL7R,ENSG00000168685,"Phase 2 anti-IL-7R antibody (lusvertikimab, UC); largest disease rise in fibroblasts of any gene passing the 10% filter (log2FC +2.3)."
 RIPK2,ENSG00000104312,"Kinase directly downstream of NOD2, with inhibitors in development; rises in disease in both cell types (log2FC +0.70 fibroblast, +0.87 macrophage)."

@@ -16,3 +16,4 @@
 00:24 | S2h_circuit_mono rebuild (order only); rationale draft v1 (795 w, uncommitted); notes updated | Zaki review of draft | length vs half page
 01:05 | S2i_cut2 (43 anchors, IL1R1+IPMK in); draft updated (911 w); notes | Zaki: MS4A1, theme counts, length | MS4A1 meets rule
 01:27 | S2k_final committed + BUILDS.csv; S2l_floor test; symbol check; rationale v2 ~420 w | Zaki review of v2 | 9 vs 10 nominated; PURSUED IL1RL2 key
+01:32 | rationale v3 committed (pursued AP .57 corrected key, 22 circuit genes, cell-count sentence cut); S2l rejected | Zaki data check of v3 | none

@@ -1,7 +1,9 @@
 # Zaki (A, lead / data)
-Updated: 01:27
+Updated: 01:32
 
 ## FINN
+- **S2k_final is on origin/main (7e82f28, pushed):** `out/variants/submission_S2k_final.csv` (+ `_annotated.csv`),
+  registry row in `out/variants/BUILDS.csv`. S2l_floor NOT adopted.
 - `scores_perturbation.csv` `run` column says ko_2500 on all 5,204 rows, incl. the 204 new sub2 rows. Cosmetic; fix if you rebuild.
 - Per S0 (23:20): use `ref/pseudobulk_group_means.csv` (36 rows = 12 groups x 3 conditions, mean
   ln(CPM+1)) and `ref/pct_expressing_group.csv` (conditions pooled), pushed in d701e62. Symbols:
@@ -40,7 +42,7 @@ Updated: 01:27
   hard checks incl. smoke + contract; row in out/variants/BUILDS.csv. out/submission.csv still Sub 1 (10:30).
 - (superseded) S2i_cut2: `python3 src/merge.py --variant S2 --name S2i_cut2`; 43 anchors
   (NTSR1, CNR1 removed), check updated; IL1R1 + IPMK in. Not committed to out/ yet.
-- Z16 rationale: draft v2 `out/rationale_sub2_draft.md`, ~420 words, five graded headings. NOT committed.
+- Z16 rationale: draft v3 committed as `out/rationale_sub2_draft.md` (447 words) for Zaki's data check; not yet out/rationale.md.
 
 ## Questions for Zaki
 1. T3 above T2: pursued AP 0.554 vs 0.544, mean AP lower. Kept spec order.
