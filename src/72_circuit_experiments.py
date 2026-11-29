@@ -39,6 +39,10 @@ KEY = ["interactors", "direction"]
 
 
 def run(name: str, *flags: str) -> pd.DataFrame:
+    # 70_circuit.py's default now includes monocyte senders (option a, adopted); the experiment's
+    # baseline is the pre-adoption macrophage <-> fibroblast channel, so pin it unless overridden
+    if "--senders" not in flags:
+        flags = ("--senders", "macrophage,fibroblast", *flags)
     with contextlib.redirect_stdout(io.StringIO()):
         p = circuit.main([*flags, "--out-dir", f"out/circuit_experiments/{name}"])
     return p

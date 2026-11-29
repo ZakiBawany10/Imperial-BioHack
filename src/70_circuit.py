@@ -19,9 +19,15 @@ Method (one score per pair and direction; sender S, receiver R in {macrophage, f
   Rl = receptor logCPM in inflamed receivers; dR = receptor rise, CD_inflamed - Healthy.
   pair_raw = dL x Rl x (1 + max(dR, 0)).
   i.e. (ligand rise in inflamed senders) x (receptor level, boosted by its rise, on inflamed receivers).
+- Senders: macrophage, fibroblast AND monocyte; receivers: macrophage, fibroblast. Directions
+  macrophage<->fibroblast, monocyte->fibroblast, monocyte->macrophage.
+  Monocytes were added as SENDERS ONLY (decided 00:55 Sun after src/72_circuit_experiments.py:
+  +26 qualifying pairs, 24 of them not OSM, 77% of added ligands in Hallmark inflammation sets vs
+  33% baseline and 20% for a matched loosening of the filter). Monocyte genes are never scored
+  as targets and are not folded into the macrophage group.
 - Every subunit gene of both partners inherits the pair score, under the cell type it is expressed
-  in (ligand genes -> sender, receptor genes -> receiver). A gene's score is its best pair; the
-  partner and direction of that pair are recorded.
+  in (ligand genes -> sender, receptor genes -> receiver), for macrophage and fibroblast only.
+  A gene's score is its best pair; the partner and direction of that pair are recorded.
 - score_circuit = rank-normalise the positive raw scores onto (0, 1] across all rows; 0 = no
   qualifying pair. Genes in no qualifying pair are absent (= 0 at merge).
 No p-values: the slim tables have no per-donor variance, and this channel is a rank score.
@@ -36,7 +42,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "ref/lr_db/cellphonedb_v5"
 MIN_PCT = 0.10
-GROUPS = ["macrophage", "fibroblast"]
+GROUPS = ["macrophage", "fibroblast"]           # receivers, and the only cell types scored
+SENDERS = ["macrophage", "fibroblast", "monocyte"]  # monocyte added 00:55 Sun (option a)
 
 
 def load_db() -> pd.DataFrame:
@@ -72,7 +79,7 @@ def parse_args(argv=None):
                          "default). inflamed: %% of the group's CD_inflamed cells "
                          "(ref/pct_expressing_group_condition.csv, src/71_pct_by_condition.py)")
     ap.add_argument("--min-pct", type=float, default=MIN_PCT)
-    ap.add_argument("--senders", default=",".join(GROUPS))
+    ap.add_argument("--senders", default=",".join(SENDERS))
     ap.add_argument("--receivers", default=",".join(GROUPS))
     ap.add_argument("--out-dir", default=None,
                     help="EXPERIMENT mode: write pairs.csv + scores.csv here; never touches "
@@ -154,6 +161,8 @@ def main(argv=None) -> pd.DataFrame:
     for _, p in q.iterrows():
         for side, ids, ct, partner in (("ligand", p.ligand_ids, p.sender, p.receptor_genes),
                                        ("receptor", p.receptor_ids, p.receiver, p.ligand_genes)):
+            if ct not in GROUPS:  # monocytes are senders only: their genes are never targets
+                continue
             for g in ids:
                 g_rows.append({"ensembl_id": g, "symbol": e2s.get(g, g), "cell_type": ct,
                                "partner_symbol": partner, "direction": p.direction,

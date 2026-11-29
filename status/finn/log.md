@@ -14,3 +14,4 @@
 23:58 | S3 scores_direction.csv (427 x 2) + extended scores_perturbation.csv (5,204), both contract OK; KO/OE concordance at chance | Zaki re-merges | none
 00:10 | OSM->OSMR diagnosis: in DB + mapped; zero because macrophage OSM 1.6% < 10% filter; monocytes 15.8% | Zaki picks option a/b/c | none
 00:45 | circuit experiments a/b/control: b adds 26 (0 OSM, = loosening, no inflammation enrichment); a adds 26 (2 OSM, 77% inflammatory) | Zaki/Finn pick a/b/c; scores_circuit.csv untouched | none
+01:00 | scores_circuit.csv REBUILT with monocyte senders (a): 135 rows/115 genes, OSMR #1, contract OK | Zaki re-merges | none

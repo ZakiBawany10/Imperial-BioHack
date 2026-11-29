@@ -53,7 +53,8 @@ CONTRACTS = {
         "key": ["ensembl_id", "cell_type"],
         "unit": ["score_circuit"],
         "enums": {"cell_type": {"fibroblast", "macrophage"},
-                  "direction": {"macrophage->fibroblast", "fibroblast->macrophage"}},
+                  "direction": {"macrophage->fibroblast", "fibroblast->macrophage",
+                                "monocyte->fibroblast", "monocyte->macrophage"}},
     },
     "scores_direction": {
         "columns": ["ensembl_id", "symbol", "cell_type", "shift_ko", "shift_oe", "direction"],

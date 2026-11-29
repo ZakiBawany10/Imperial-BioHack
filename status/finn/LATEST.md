@@ -1,9 +1,34 @@
 # Finn (Packet C: models + circuit): status
 
-Updated: 00:45 Sun
+Updated: 01:00 Sun
+
+## >>> ZAKI: `scores/scores_circuit.csv` REBUILT (01:00, check_contract OK). Re-merge now. <<<
+Monocytes added as senders (option a). 135 rows = 115 genes (macrophage 73, fibroblast 62). Columns and cell types
+unchanged. `direction` gains `monocyte->fibroblast` / `monocyte->macrophage` (contract updated, logged in AGENTS.md 7).
+The 23:42 version described below is superseded.
+
+### For the write-up (circuit channel change, 00:55)
+- **What changed:** monocytes added as a *sender* cell type (monocyte -> fibroblast, monocyte -> macrophage). They are
+  **senders only**: no monocyte gene is scored as a target, and monocytes are not merged into the macrophage group
+  (so monocyte markers cannot pass as macrophage genes).
+- **Why:** checking the worked example showed OSM is made by monocytes in this atlas: 16.4% of inflamed monocytes vs
+  3.3% of inflamed macrophages, below the 10% expression filter. So the macrophage-only channel could not see it.
+- **Three options tested** (`src/72_circuit_experiments.py`, `out/circuit_experiments/summary.csv`):
+  (a) add monocytes as senders; (b) apply the 10% filter to inflamed cells only instead of all cells; (c) no change.
+- **Null / control:** the same filter just loosened (to 8%) until it admits as many pairs as (b). A fix had to add
+  *inflammatory* signal, not just more pairs. Signal = share of added pairs whose ligand is in an MSigDB Hallmark
+  inflammation set (Inflammatory Response, TNF-a via NF-kB, IL-6/JAK/STAT3, IFN-g Response), chosen before running.
+- **Result:** (a) **+26 qualifying pairs (82 -> 108), 24 of them not OSM; 77% of what it adds is inflammatory, vs 33%
+  for the existing pairs and 20% for the loosening control.** (b) +26 pairs, none OSM, 31% inflammatory, and 16 of its
+  26 identical to the loosening control, so (b) was rejected as no better than an arbitrary threshold change.
+- **It also rescued the pair we expected:** monocyte OSM -> OSMR+IL6ST is now the **#1 pair of 108** (raw 24.9, about 3x
+  the next, ICAM1 -> ITGAX/ITGB2 at 8.1). In `scores_circuit.csv` **OSMR ranks #1, IL6ST #2, LIFR #3 of 135 rows**
+  (partner OSM). OSM itself has no row, because monocyte genes are not targets.
+- Other monocyte pairs worth naming: RNASET2 -> TLR8 (TLR8 #16), CD274 (PD-L1) -> CD80 (CD80 #28), CD44 -> TYROBP.
+- Unchanged known axes: ITGAL #10, CCL2 #11 / CCR2 #12, VCAM1 #23, ITGA4 #26, TNFRSF1A #54.
 
 ## Landed (pushed, check_contract OK)
-- **S1 `scores/scores_circuit.csv` (23:42), OK.** 126 rows = 106 genes (macrophage 67, fibroblast 59 rows).
+- **S1 `scores/scores_circuit.csv` (23:42; SUPERSEDED at 01:00, see top).** 126 rows = 106 genes (macrophage 67, fibroblast 59 rows).
   Script `src/70_circuit.py` (2 s, offline). Pair table for the rationale: `out/circuit_pairs.csv`.
   - DB: **CellPhoneDB v5** (downloaded, not hand-written) in `ref/lr_db/cellphonedb_v5/`. 2,508 ligand-receptor
     pairs, all mapped to Ensembl; x2 directions = 4,998 pair-directions; **82 qualify** (fibro->macro 56, macro->fibro 26).
@@ -111,9 +136,7 @@ Either way the rationale should say that the macrophage -> fibroblast OSM axis i
 comes from monocytes (16% of inflamed monocytes vs 3% of inflamed macrophages).
 
 ## Questions for Zaki / Finn
-1. Circuit: take (a) (with the cell_type decision above), (b), both, or (c)? My recommendation: (a), with the reason
-   stated in the rationale. (b) only if you want the inflamed-cells rule for its own sake: it does not change OSM.
-   Nothing is rebuilt until you say so.
+1. ~~Circuit: (a), (b) or (c)?~~ Decided 00:55: (a), monocytes as senders only. Rebuilt 01:00, see top.
 
 ## Done since last update
 - S5 already done by Zaki (08d5ffd). S4 skipped as ordered.
