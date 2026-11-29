@@ -15,7 +15,8 @@ Variants (default output is untouched by them):
        scores/scores_circuit.csv, the signalling circuit 0.15); tract_multiplier replaced by
        drugability v2's drug_multiplier x direction_factor (out/drugability/drugability_scores.csv);
        B's anchor rule, except direction-flagged genes (direction_factor < 1) are never anchors.
-       Fails loudly unless there are exactly 45 anchors and none of the 18 co-medication
+       Two hand-checked anchors are also removed (ANCHOR_DROP_HANDCHECK).
+       Fails loudly unless there are exactly 43 anchors and none of the 18 co-medication
        artefacts is in the top 100. The top 100 is then re-ordered by confidence tier (Z13);
        membership is unchanged. --order score keeps the plain score order.
 """
@@ -45,7 +46,10 @@ DRUG_COLS = ["drug_multiplier", "direction_factor", "flag_status", "best_route",
 # Decision 23:00: trial co-medications that inherited an IBD phase-4 record (INSTRUCTIONS.md).
 CO_MEDICATION = ["ATP4A", "ATP4B", "CRBN", "CUL4A", "DDB1", "GHR", "GIPR", "GLP1R", "HMGCR", "MC2R",
                  "NCBP1", "NCBP2", "PPARA", "RBX1", "SLC5A2", "SLC6A2", "SLC6A3", "XDH"]
-EXPECTED_ANCHORS_S2 = 45
+# Decision 01:30 (Zaki): an anchor is removed only if it was flagged in the hand-check
+# (ref/direction_flags.csv) AND appears on none of our evidence lists. These two are ranked on score.
+ANCHOR_DROP_HANDCHECK = ["NTSR1", "CNR1"]
+EXPECTED_ANCHORS_S2 = 43    # 63 (Sub 1) - 18 co-medication - 2 hand-check
 # Immediate-early / dissociation-stress genes (van den Brink et al. 2017, Nat Methods core set).
 # Enzymatic dissociation induces them ex vivo, so a knockout "hit" on them is technical: FOS was the
 # top knockout hit (z 14.8, out/model_report.md). They get no perturbation credit; genetics and the
@@ -185,6 +189,7 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
     is_anchor = best.score_clinical >= ANCHOR_MIN_CLINICAL
     if drug:  # a direction-flagged gene (co-medication artefact) never gets the forced slot
         is_anchor &= best.direction_factor == 1
+        is_anchor &= ~best.symbol.isin(ANCHOR_DROP_HANDCHECK)
     best["anchor"] = is_anchor.astype(int)
     if anchors:
         n_anchor = int(best.anchor.sum())
@@ -223,6 +228,13 @@ def check_s2(best: pd.DataFrame) -> None:
     n_anchor = int(best.anchor.sum())
     if n_anchor != EXPECTED_ANCHORS_S2:
         problems.append(f"anchor count is {n_anchor}, expected {EXPECTED_ANCHORS_S2} (Sub 1 had 63)")
+    flags = set(pd.read_csv("ref/direction_flags.csv", comment="#").symbol)
+    unflagged = sorted(set(ANCHOR_DROP_HANDCHECK) - flags)
+    if unflagged:
+        problems.append(f"hand-check anchor drops not flagged in ref/direction_flags.csv: {unflagged}")
+    still = sorted(best[best.symbol.isin(ANCHOR_DROP_HANDCHECK) & (best.anchor == 1)].symbol)
+    if still:
+        problems.append(f"hand-check drops still anchors: {still}")
     if not top.anchor.sum() == n_anchor:
         problems.append(f"only {int(top.anchor.sum())} of {n_anchor} anchors made the top {TOP_N}")
     missing = sorted(set(CO_MEDICATION) - set(best.symbol))
@@ -239,7 +251,7 @@ def check_s2(best: pd.DataFrame) -> None:
         raise SystemExit("Z12 CHECK FAILED:\n  " + "\n  ".join(problems))
     where = ", ".join(f"{g} {rank[g]}" for g in sorted(rank.index.intersection(CO_MEDICATION),
                                                        key=lambda g: rank[g]))
-    print(f"Z12 checks OK: {n_anchor} anchors, all in the top {TOP_N}; 0 of 18 co-medication genes "
+    print(f"Z12 checks OK: {n_anchor} anchors (no {'/'.join(ANCHOR_DROP_HANDCHECK)}), all in the top {TOP_N}; 0 of 18 co-medication genes "
           f"in the top {TOP_N}.\n  their ranks: {where}"
           + (f"\n  not ranked at all (filtered): {missing}" if missing else ""))
 

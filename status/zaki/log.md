@@ -14,3 +14,4 @@
 23:59 | fresh KO build S2f_ko427; item 7 tested + reverted; circuit 0.15 re-confirmed; rationale notes | Finn circuit rebuild | none
 00:10 | tier 2-first test (T1 stays), direction negative result, theme + Sub 1 comparison in rationale notes | Finn circuit rebuild | theme list mismatch (0/10 vs 1)
 00:24 | S2h_circuit_mono rebuild (order only); rationale draft v1 (795 w, uncommitted); notes updated | Zaki review of draft | length vs half page
+01:05 | S2i_cut2 (43 anchors, IL1R1+IPMK in); draft updated (911 w); notes | Zaki: MS4A1, theme counts, length | MS4A1 meets rule

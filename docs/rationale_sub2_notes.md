@@ -99,3 +99,17 @@ Draft rationale: `out/rationale_sub2_draft.md` (not final).
   (APP->CD74, known CellPhoneDB artefact) do not enter the top 100 (S2f_ko427: CXCL10 110, APP 169, CXCL9 279).
 - Costs ~1.5 hits on the Open Targets-derived proxies (IL7R, SNX20 drop out): expected for a channel
   that adds non-Open-Targets signal.
+
+## Final list decision: S2i_cut2 (Zaki, 01:30)
+- Off S2h_circuit_mono. NTSR1 + CNR1 removed from anchors (flagged in ref/direction_flags.csv, on no
+  evidence list); every other anchor kept (incl. PTGS1, PTGS2, ELANE, GUCY2C). No genetics anchor.
+  Anchors 63 (Sub 1) -> 45 -> **43**. CNR1 60 -> 1992, NTSR1 63 -> 1993. In: IL1R1 (99), IPMK (100).
+- Hits vs S2h: ot200 54 -> 55, ot300 67 -> 68, genetic 43 -> 45, others equal. pursued AP .5435 -> .5450,
+  exper AP .3074 -> .3096, mean AP .4198 -> .4245.
+- MS4A1 also meets the rule as written on our seven proxy lists (flagged medium, on none) -- open question.
+- Positive controls: of the 43 anchors, the atlas + model channels alone pick 3 (ITGA4, JAK2, CD80); the
+  full score without the anchor rule picks 14; 16 have no RNA evidence. 57 = what the method nominated.
+- Themes from `ref/ibd_themes.csv` (Finn): autophagy/bacterial sensing 1 -> 3 of 19 (NOD2, TLR4), trafficking
+  8 -> 12 of 16 (CCL2 CCR2 ITGAL VCAM1), IL-23/Th17 4 -> 5 (TRAF3IP2), innate/complement 0 -> 1 (C3), none down.
+  Differs from Zaki's tally (12-gene autophagy list, trafficking 6 -> 8, complement 2 -> 3).
+- S2i testability: 27 of 100 untestable, 22 of them anchors.

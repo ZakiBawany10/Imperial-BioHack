@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 00:24
+Updated: 01:05
 
 ## FINN
 - `scores_perturbation.csv` `run` column says ko_2500 on all 5,204 rows, incl. the 204 new sub2 rows. Cosmetic; fix if you rebuild.
@@ -36,6 +36,8 @@ Updated: 00:24
   FCGR2B activate; PRKAA1 block). Written up as a negative result in docs/rationale_sub2_notes.md.
 - S2h_circuit_mono (Finn 14bb5f6, monocyte senders): same 100 as S2f, order only; OSMR 33->32, IL6ST 82->67,
   CD80 19->8 (circuit only). pursued AP .554 -> .544, mean .424 -> .420. Checks + contract OK.
+- **S2i_cut2 = final list candidate**: `python3 src/merge.py --variant S2 --name S2i_cut2`; 43 anchors
+  (NTSR1, CNR1 removed), check updated; IL1R1 + IPMK in. Not committed to out/ yet.
 - Z16 rationale: full draft `out/rationale_sub2_draft.md` (795 words, NOT committed, Zaki reviewing).
 
 ## Questions for Zaki
