@@ -1,0 +1,138 @@
+theme,symbol,basis
+autophagy_bacterial_sensing,NOD2,CD GWAS (first CD gene); muramyl-dipeptide sensor
+autophagy_bacterial_sensing,NOD1,peptidoglycan sensor
+autophagy_bacterial_sensing,RIPK2,NOD1/2 signalling kinase; inhibitors in development
+autophagy_bacterial_sensing,CARD9,IBD GWAS; fungal / bacterial sensing adaptor
+autophagy_bacterial_sensing,ATG16L1,CD GWAS (T300A); autophagy
+autophagy_bacterial_sensing,IRGM,CD GWAS; autophagy
+autophagy_bacterial_sensing,LRRK2,CD GWAS; autophagy / lysosome
+autophagy_bacterial_sensing,ATG5,autophagy core
+autophagy_bacterial_sensing,ATG7,autophagy core
+autophagy_bacterial_sensing,ULK1,autophagy initiation
+autophagy_bacterial_sensing,XBP1,IBD GWAS; ER stress / Paneth cell
+autophagy_bacterial_sensing,TLR2,pattern-recognition receptor
+autophagy_bacterial_sensing,TLR4,pattern-recognition receptor (LPS)
+autophagy_bacterial_sensing,TLR5,pattern-recognition receptor (flagellin)
+autophagy_bacterial_sensing,TLR8,pattern-recognition receptor (ssRNA)
+autophagy_bacterial_sensing,TLR9,pattern-recognition receptor (CpG); cobitolimod is a TLR9 agonist in UC trials
+autophagy_bacterial_sensing,NLRP3,inflammasome sensor
+autophagy_bacterial_sensing,CYBB,NADPH oxidase; monogenic IBD (CGD)
+autophagy_bacterial_sensing,NCF4,NADPH oxidase; CD GWAS
+il23_th17,IL23A,IL-23 p19; risankizumab / mirikizumab / guselkumab
+il23_th17,IL12B,IL-12/23 p40; ustekinumab
+il23_th17,IL23R,IBD GWAS (strongest protective variant)
+il23_th17,IL12RB1,IL-12/23 receptor
+il23_th17,IL12RB2,IL-12 receptor
+il23_th17,RORC,Th17 master transcription factor
+il23_th17,IL17A,Th17 cytokine (secukinumab failed in CD)
+il23_th17,IL17F,Th17 cytokine
+il23_th17,IL17RA,IL-17 receptor
+il23_th17,IL21,Th17 cytokine; IBD GWAS (IL2/IL21 locus)
+il23_th17,IL22,Th17/ILC3 cytokine
+il23_th17,CCR6,Th17 homing receptor; CD GWAS
+il23_th17,TRAF3IP2,ACT1; IL-17 receptor adaptor; IBD GWAS
+il23_th17,STAT3,IL-23 signalling; IBD GWAS (also JAK-STAT)
+il23_th17,TYK2,IL-23 receptor kinase (also JAK-STAT)
+il23_th17,JAK2,IL-23 receptor kinase; IBD GWAS (also JAK-STAT)
+tnf_nfkb,TNF,anti-TNF (infliximab / adalimumab)
+tnf_nfkb,LTA,TNF family
+tnf_nfkb,TNFRSF1A,TNFR1
+tnf_nfkb,TNFRSF1B,TNFR2
+tnf_nfkb,TNFSF15,TL1A; CD GWAS; anti-TL1A in phase 3
+tnf_nfkb,TNFRSF25,DR3; TL1A receptor
+tnf_nfkb,TNFAIP3,A20; IBD GWAS
+tnf_nfkb,TNIP1,ABIN1; A20 partner
+tnf_nfkb,NFKB1,IBD GWAS
+tnf_nfkb,RELA,NF-kB p65
+tnf_nfkb,REL,IBD GWAS
+tnf_nfkb,NFKBIA,IkB-alpha
+tnf_nfkb,NFKBIZ,IkB-zeta
+tnf_nfkb,IKBKB,IKK-beta
+tnf_nfkb,CHUK,IKK-alpha
+tnf_nfkb,MAP3K7,TAK1
+tnf_nfkb,RIPK1,TNF signalling kinase; inhibitors in UC trials
+tnf_nfkb,TRADD,TNFR1 adaptor
+jak_stat,JAK1,upadacitinib / filgotinib
+jak_stat,JAK2,IBD GWAS
+jak_stat,JAK3,tofacitinib
+jak_stat,TYK2,IBD GWAS; TYK2 inhibitors in trials
+jak_stat,STAT1,interferon signalling
+jak_stat,STAT3,IBD GWAS
+jak_stat,STAT4,Th1 signalling
+jak_stat,STAT5A,IL-2 family signalling
+jak_stat,STAT5B,IL-2 family signalling
+jak_stat,SOCS1,JAK-STAT negative regulator
+jak_stat,SOCS3,JAK-STAT negative regulator; IBD GWAS
+jak_stat,PTPN2,IBD GWAS; JAK-STAT phosphatase
+jak_stat,IL6,IL-6 family cytokine
+jak_stat,IL6R,IL-6 receptor
+jak_stat,IL6ST,gp130; shared IL-6 family receptor
+jak_stat,OSM,oncostatin M
+jak_stat,OSMR,oncostatin M receptor; anti-TNF non-response marker
+jak_stat,IFNG,IFN-gamma
+jak_stat,IFNGR1,IFN-gamma receptor
+jak_stat,IFNGR2,IFN-gamma receptor
+trafficking,ITGA4,natalizumab (alpha4)
+trafficking,ITGB7,vedolizumab / etrolizumab target (beta7)
+trafficking,MADCAM1,alpha4beta7 ligand; ontamalimab
+trafficking,ITGB1,alpha4beta1 partner
+trafficking,VCAM1,alpha4beta1 ligand
+trafficking,ITGAL,LFA-1
+trafficking,ICAM1,LFA-1 ligand; alicaforsen
+trafficking,ITGAE,alphaE (CD103); etrolizumab
+trafficking,CCR9,gut-homing receptor; vercirnon
+trafficking,CCL25,CCR9 ligand
+trafficking,S1PR1,ozanimod / etrasimod
+trafficking,S1PR5,ozanimod / etrasimod
+trafficking,CCR2,monocyte recruitment
+trafficking,CCL2,CCR2 ligand
+trafficking,GPR15,colon-homing receptor
+trafficking,SELP,P-selectin
+fibrosis_ecm,TGFB1,fibrosis master cytokine
+fibrosis_ecm,TGFBR1,TGF-beta receptor
+fibrosis_ecm,TGFBR2,TGF-beta receptor
+fibrosis_ecm,IL11,stromal fibrosis cytokine
+fibrosis_ecm,IL11RA,IL-11 receptor
+fibrosis_ecm,PDGFRA,fibroblast growth receptor
+fibrosis_ecm,PDGFRB,fibroblast growth receptor
+fibrosis_ecm,COL1A1,collagen
+fibrosis_ecm,COL3A1,collagen
+fibrosis_ecm,TIMP1,MMP inhibitor; stricture marker
+fibrosis_ecm,MMP3,matrix remodelling
+fibrosis_ecm,MMP9,matrix remodelling
+fibrosis_ecm,LOXL2,collagen crosslinking
+fibrosis_ecm,CCN2,CTGF
+fibrosis_ecm,FAP,activated fibroblast marker
+fibrosis_ecm,SERPINE1,PAI-1; TGF-beta target
+fibrosis_ecm,CTHRC1,stricturing fibroblast marker
+fibrosis_ecm,ACTA2,myofibroblast marker
+fibrosis_ecm,TWIST1,fibroblast activation TF
+fibrosis_ecm,IL13RA2,IL-13 decoy receptor; fibrosis
+epithelial_barrier,HNF4A,IBD GWAS; epithelial TF
+epithelial_barrier,CDH1,IBD GWAS; E-cadherin
+epithelial_barrier,ECM1,UC GWAS; barrier
+epithelial_barrier,LAMB1,UC GWAS; basement membrane
+epithelial_barrier,GNA12,UC GWAS; tight junctions
+epithelial_barrier,PTGER4,CD GWAS; EP4 epithelial repair
+epithelial_barrier,FUT2,CD GWAS; mucosal glycosylation
+epithelial_barrier,MUC2,mucus barrier
+epithelial_barrier,MUC19,CD GWAS
+epithelial_barrier,MYO9B,IBD GWAS
+epithelial_barrier,ERRFI1,epithelial EGFR regulator; GWAS
+epithelial_barrier,MST1R,RON receptor; IBD GWAS
+epithelial_barrier,IL22RA1,IL-22 receptor on epithelium
+epithelial_barrier,OCLN,tight junction
+epithelial_barrier,TJP1,tight junction (ZO-1)
+epithelial_barrier,CLDN2,leaky tight junction; up in CD
+epithelial_barrier,DUOX2,epithelial oxidase; up in CD ileum
+innate_complement,C3,complement
+innate_complement,C5,complement; eculizumab target
+innate_complement,C5AR1,C5a receptor; avacopan
+innate_complement,C3AR1,C3a receptor
+innate_complement,CFB,alternative pathway
+innate_complement,CFD,alternative pathway
+innate_complement,C1QA,classical pathway
+innate_complement,C1QB,classical pathway
+innate_complement,C2,classical pathway
+innate_complement,CD55,complement regulator
+innate_complement,CD46,complement regulator

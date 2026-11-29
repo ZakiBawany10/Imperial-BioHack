@@ -1,6 +1,6 @@
 # Finn (Packet C: models + circuit): status
 
-Updated: 01:00 Sun
+Updated: 01:35 Sun
 
 ## >>> ZAKI: `scores/scores_circuit.csv` REBUILT (01:00, check_contract OK). Re-merge now. <<<
 Monocytes added as senders (option a). 135 rows = 115 genes (macrophage 73, fibroblast 62). Columns and cell types
@@ -26,6 +26,68 @@ The 23:42 version described below is superseded.
   (partner OSM). OSM itself has no row, because monocyte genes are not targets.
 - Other monocyte pairs worth naming: RNASET2 -> TLR8 (TLR8 #16), CD274 (PD-L1) -> CD80 (CD80 #28), CD44 -> TYROBP.
 - Unchanged known axes: ITGAL #10, CCL2 #11 / CCR2 #12, VCAM1 #23, ITGA4 #26, TNFRSF1A #54.
+
+## Theme coverage check (01:30): reproducible now
+- **Theme lists:** `ref/ibd_themes.csv`, 8 themes, 137 genes, a basis given for every gene. They cover the seven
+  themes from the plan workbook (epithelial barrier, autophagy/NOD2, IL-23/Th17, TNF/NF-kB, JAK-STAT, trafficking,
+  fibrosis/ECM) plus innate/complement. The lists were written from IBD biology (GWAS loci, drug targets, core
+  pathway members) **before** counting. The 10/8/9-gene lists behind Zaki's tally are not in the repo, so I could
+  not reuse them.
+- **Script:** `python src/73_theme_coverage.py out/submission.csv <sub2 file>`.
+- **Sub 2 list used:** rebuilt locally with `merge.py --variant S2` under scratch names (not committed). With the
+  monocyte circuit it has **the same 100 genes as S2f_ko427** (0 in, 0 out), so the claim and the final build agree.
+
+| theme (genes in list) | Sub 1 | Sub 2 | claimed | verdict |
+|---|---|---|---|---|
+| autophagy / bacterial sensing (19) | 1 (TLR9) | 3 (+NOD2, TLR4) | 1 -> 3 | **confirmed** |
+| IL-23 / Th17 (16) | 4 | 5 (+TRAF3IP2) | 4 -> 5 | **confirmed** |
+| trafficking (16) | 8 | 12 (+CCL2, CCR2, ITGAL, VCAM1) | 6 -> 8 | direction right, **numbers depend on list** |
+| innate / complement (11) | 0 | 1 (+C3) | 2 -> 3 | direction right, **numbers depend on list** |
+| JAK-STAT (20) | 8 | 8 | – | unchanged |
+| TNF / NF-kB (18) | 3 | 3 | – | unchanged |
+| fibrosis / ECM (20) | 1 (MMP9) | 1 | – | unchanged, **weakest** |
+| epithelial barrier (17) | 1 (PTGER4) | 1 | – | unchanged, weak |
+
+- **"Nothing worse": confirmed.** No theme loses a gene.
+- **Recommendation for the rationale:** quote the numbers from `ref/ibd_themes.csv`, not the old tally.
+  It also settles the INSTRUCTIONS "0 of 10 autophagy" vs tally "1" question: it is 1 (TLR9), as long as
+  pattern-recognition receptors count.
+- **Likely missing marks:** fibrosis / ECM has 1 of 20, in a submission that focuses on fibroblasts. IL11 (a
+  smoke-test gene) scores 0 because it is in under 10% of cells; TGFB1 ranks about 477.
+
+## Domain check of the final top 100 (01:30; flags only, nothing changed)
+Read from the local rebuild (same 100 as S2f_ko427). Most of the list is coherent: approved IBD mechanisms
+(ITGA4/ITGB7/MADCAM1, JAK1/2/3, TYK2, IL12B/IL23A, TNF, S1PR1/4/5), CD GWAS genes (NOD2, PTPN22, PTPN2, ERAP1/2, GPR65, TNFSF15) and the circuit genes. Flags, most important first:
+1. **PTGS1 (#24), PTGS2 (#22): wrong direction.** These are COX-1/COX-2. Their "IBD phase 4" record comes from
+   mesalamine (5-ASA). But **COX inhibitors (NSAIDs) cause IBD flares**, so blocking them is harmful. This is the
+   same kind of artefact as the 18 co-medications: a drug's indication attached to a weakly related target.
+   **ALOX5 (#26)** comes from the same 5-ASA record (zileuton-type 5-LOX inhibition failed in UC); weaker case.
+   PPARG (#28) is the best-supported 5-ASA mechanism, but it needs *activation* (agonist).
+2. **GUCY2C (#61), NTSR1 (#63), CNR1 (#60): look like the same artefact class.** All three are anchors with 0
+   genetics, 0 atlas signal (in 6%, 0.4% and 0.5% of cells) and no anti-inflammatory mechanism.
+   - GUCY2C is the linaclotide target (constipation / IBS). NTSR1 is neurotensin. CNR1 comes from cannabis trials.
+   - None of the three is in `ref/direction_flags.csv`, so the 45-anchor rule kept them.
+   - If they are cut, the next genes in line are SNX20 (#112), TET2 (#115) and IL7R (#117); all three have strong
+     genetics and appeared on Sub 1-era proxy lists.
+3. **ELANE (#23) in fibroblasts is implausible.** ELANE is a neutrophil granule protein, and it sits at
+   pct_expressing = 0.100026, only just over the 10% filter. This looks like ambient RNA contamination, not
+   fibroblast biology. Its phase-4 IBD record is also unclear.
+4. **Five slots go to purine / folate metabolism:** DHFR (#29), IMPDH1 (#15), IMPDH2 (#27), PPAT (#54), GART (#93).
+   They come from methotrexate / thiopurine / mycophenolate records. These are real CD drugs, but thiopurines
+   act mainly through RAC1 in T cells. One drug class takes five slots, and they are housekeeping enzymes.
+5. **Two symbols differ between HGNC and the atlas:** SIRAL2 (#97) is FAM118A in the atlas; IL36R (#57) is
+   IL1RL2. If the hidden list uses the older names, these are silent misses. IL36R was also in Sub 1, so
+   whatever matched then will match now. SIRAL2 is new: a renamed gene the organisers may list as FAM118A.
+6. **Agonist targets ranked as if blocking helps** (worth one line in the rationale): IL2RA (low-dose IL-2),
+   TLR9 (cobitolimod is an agonist), PPARG, VDR (vitamin D), CNR1, CSF2RA/CSF2RB (sargramostim, i.e. GM-CSF given,
+   failed in CD).
+7. **Questionable direction label:** PRKAA1 (AMPK, #83) is labelled block by the model, but AMPK *activation*
+   (e.g. metformin) is the anti-inflammatory direction. This supports reporting the direction labels as weak.
+8. **Notable absentees** (genetics near 1.0, but not expressed in fibroblasts / macrophages): IL23R (~#348),
+   IL10 (~#326), ATG16L1 (~#222), CARD9 (~#225), IRGM (~#949). Expected for an atlas restricted to fibroblasts and
+   macrophages, but IL23R is the second-best-known CD gene and a likely hit on a genetics-built hidden list.
+- Things that look odd but are fine: APOE (#87, CD genetics 0.59, lipid / macrophage biology, expressed in 50% of
+  fibroblasts); FADS1 (an IBD GWAS locus); ERAP1/2 (shared AS / CD loci).
 
 ## Landed (pushed, check_contract OK)
 - **S1 `scores/scores_circuit.csv` (23:42; SUPERSEDED at 01:00, see top).** 126 rows = 106 genes (macrophage 67, fibroblast 59 rows).

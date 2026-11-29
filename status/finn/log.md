@@ -15,3 +15,4 @@
 00:10 | OSM->OSMR diagnosis: in DB + mapped; zero because macrophage OSM 1.6% < 10% filter; monocytes 15.8% | Zaki picks option a/b/c | none
 00:45 | circuit experiments a/b/control: b adds 26 (0 OSM, = loosening, no inflammation enrichment); a adds 26 (2 OSM, 77% inflammatory) | Zaki/Finn pick a/b/c; scores_circuit.csv untouched | none
 01:00 | scores_circuit.csv REBUILT with monocyte senders (a): 135 rows/115 genes, OSMR #1, contract OK | Zaki re-merges | none
+01:35 | theme lists ref/ibd_themes.csv + src/73_theme_coverage.py; claim: autophagy 1->3, IL-23 4->5 confirmed, trafficking/complement list-dependent; domain check of final 100 (PTGS1/2, GUCY2C/NTSR1/CNR1, ELANE, symbols) | Zaki decides flags | none
