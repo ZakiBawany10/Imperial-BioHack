@@ -64,9 +64,33 @@ def load_db() -> pd.DataFrame:
     return lr[["partner_a", "partner_b", "interactors", "classification", "L", "R"]]
 
 
-def main() -> None:
+def parse_args(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--pct-mode", choices=["pooled", "inflamed"], default="pooled",
+                    help="pooled: %% of all the group's cells (ref/pct_expressing_group.csv, "
+                         "default). inflamed: %% of the group's CD_inflamed cells "
+                         "(ref/pct_expressing_group_condition.csv, src/71_pct_by_condition.py)")
+    ap.add_argument("--min-pct", type=float, default=MIN_PCT)
+    ap.add_argument("--senders", default=",".join(GROUPS))
+    ap.add_argument("--receivers", default=",".join(GROUPS))
+    ap.add_argument("--out-dir", default=None,
+                    help="EXPERIMENT mode: write pairs.csv + scores.csv here; never touches "
+                         "scores/scores_circuit.csv or out/circuit_pairs.csv")
+    return ap.parse_args(argv)
+
+
+def main(argv=None) -> pd.DataFrame:
+    args = parse_args(argv)
+    senders = args.senders.split(",")
+    receivers = args.receivers.split(",")
     means = pd.read_csv(ROOT / "ref/pseudobulk_group_means.csv")
-    pct = pd.read_csv(ROOT / "ref/pct_expressing_group.csv").set_index("group")
+    if args.pct_mode == "pooled":
+        pct = pd.read_csv(ROOT / "ref/pct_expressing_group.csv").set_index("group")
+    else:
+        pc = pd.read_csv(ROOT / "ref/pct_expressing_group_condition.csv")
+        pct = pc[pc.condition == "CD_inflamed"].drop(columns=["condition", "n_cells"]).set_index(
+            "group")
     expr = means.set_index(["group", "condition"]).drop(columns="n_samples")
     ot = pd.read_csv(ROOT / "ref/ot_targets.csv")
     e2s = dict(zip(ot.ensembl_id, ot.symbol))
@@ -89,16 +113,16 @@ def main() -> None:
         return min(lv_h), min(lv_i), min(pc), gs
 
     rows = []
+    directions = [(S, Rc) for S in senders for Rc in receivers if S != Rc]
     for _, r in lr.iterrows():
-        for S in GROUPS:
-            Rc = [g for g in GROUPS if g != S][0]
+        for S, Rc in directions:
             L = partner_stats(r.L, S)
             R = partner_stats(r.R, Rc)
             if L is None or R is None:
                 continue
             dL = L[1] - L[0]
             dR = R[1] - R[0]
-            ok = (L[2] >= MIN_PCT) and (R[2] >= MIN_PCT) and dL > 0 and R[1] > 0
+            ok = (L[2] >= args.min_pct) and (R[2] >= args.min_pct) and dL > 0 and R[1] > 0
             raw = dL * R[1] * (1 + max(dR, 0)) if ok else 0.0
             rows.append({
                 "pair": f"{r.partner_a}->{r.partner_b}", "interactors": r.interactors,
@@ -113,7 +137,14 @@ def main() -> None:
                 "pass_filter": ok, "pair_raw": raw})
     pairs = pd.DataFrame(rows).sort_values("pair_raw", ascending=False)
     out_pairs = pairs.drop(columns=["ligand_ids", "receptor_ids"])
-    out_pairs.to_csv(ROOT / "out/circuit_pairs.csv", index=False)
+    if args.out_dir:
+        od = ROOT / args.out_dir
+        od.mkdir(parents=True, exist_ok=True)
+        pairs_path, scores_path = od / "pairs.csv", od / "scores.csv"
+    else:
+        pairs_path, scores_path = ROOT / "out/circuit_pairs.csv", ROOT / "scores/scores_circuit.csv"
+    print(f"config: pct={args.pct_mode} directions={directions}")
+    out_pairs.to_csv(pairs_path, index=False)
     q = pairs[pairs.pair_raw > 0]
     print(f"pair-directions evaluated {len(pairs)}, qualifying {len(q)} "
           f"({q.direction.value_counts().to_dict()})")
@@ -133,8 +164,8 @@ def main() -> None:
     g = g.sort_values("score_circuit", ascending=False)
     cols = ["ensembl_id", "symbol", "cell_type", "partner_symbol", "direction", "score_circuit",
             "role", "pair", "pair_raw"]
-    g[cols].to_csv(ROOT / "scores/scores_circuit.csv", index=False)
-    print(f"wrote scores/scores_circuit.csv: {len(g)} rows, {g.ensembl_id.nunique()} genes "
+    g[cols].to_csv(scores_path, index=False)
+    print(f"wrote {scores_path.relative_to(ROOT)}: {len(g)} rows, {g.ensembl_id.nunique()} genes "
           f"({g.cell_type.value_counts().to_dict()})")
     print("\nTop 25 pair-directions:")
     print(q.head(25)[["direction", "interactors", "ligand_pct", "dL", "receptor_inflamed", "dR",
@@ -154,6 +185,7 @@ def main() -> None:
         print(f"  {k:9s} rank {hit.index[0] + 1:5d}  {b.direction:24s} {b.interactors:22s} "
               f"raw {b.pair_raw:.3f} pass={b.pass_filter} ligand_pct {b.ligand_pct:.2f} "
               f"dL {b.dL:+.2f} receptor_pct {b.receptor_pct:.2f}")
+    return pairs
 
 
 if __name__ == "__main__":

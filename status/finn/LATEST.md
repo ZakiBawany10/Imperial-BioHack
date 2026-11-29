@@ -1,6 +1,6 @@
 # Finn (Packet C: models + circuit): status
 
-Updated: 00:10 Sun
+Updated: 00:45 Sun
 
 ## Landed (pushed, check_contract OK)
 - **S1 `scores/scores_circuit.csv` (23:42), OK.** 126 rows = 106 genes (macrophage 67, fibroblast 59 rows).
@@ -14,7 +14,7 @@ Updated: 00:10 Sun
   - Note: the Sub 2 entrants CCL2, CCR2, VCAM1, ITGAL and C3 all get a circuit score without being picked for it.
   - **Sanity check: OSM->OSMR does NOT surface.** Not tuned. Reason: OSM is in 2% of macrophages and
     `pct_expressing_group.csv` is pooled across conditions, so the 10% filter removes it (dL is +1.06, so it does rise).
-    Same for IL1B->IL1R1 (IL1R1 5% of fibroblasts), IL6 (1%), IL11 (0%).
+    Same for IL1B->IL1R1+IL1RAP (limited by IL1RAP, 5% of fibroblasts; IL1R1 itself is in 59-67%), IL6 (1%), IL11 (0%).
 
 - **S3 `scores/scores_direction.csv` (23:58), OK.** 854 rows = 427 genes x 2 cell types. Script `src/61_direction.py`,
   all numbers in `out/direction_summary.json`, write-up in `out/model_report.md` (Sub 2 section).
@@ -59,10 +59,61 @@ Updated: 00:10 Sun
      (West et al. 2017), so a monocyte -> fibroblast direction would recover OSM -> OSMR **without changing the
      10% rule**. It is a one-line change to `GROUPS` / sender list in `src/70_circuit.py`.
 - Not done: either change would let our worked example through, so the decision belongs with whoever owns the rationale.
+- Correction to point 1 above: Healthy is 38% of macrophage cells (17,713 H / 9,747 U / 18,890 I), so it does not
+  dominate macrophages. It does in fibroblasts (3,698 H / 2,060 U / 1,980 I; inflamed only 26%).
 
-## Questions for Zaki
-1. OSM: (a) add monocyte as a sender (keeps the 10% rule; recommended), (b) filter on % of inflamed cells (needs a
-   Modal run), or (c) leave as is and say in the rationale that the circuit misses OSM because of the filter?
+## Circuit filter experiments (00:40; scores_circuit.csv NOT rebuilt)
+Test (Finn): run (a) and (b), count the pairs each adds besides OSM -> OSMR. Adds broadly = real bias, take it;
+only rescues OSM = reject, go with (c). Code `src/72_circuit_experiments.py`; results `out/circuit_experiments/`
+(`summary.csv`, `added_pairs.csv`). The default `src/70_circuit.py` run reproduces the committed scores file
+byte for byte; experiments write only to `out/circuit_experiments/`.
+- (b) inputs: `ref/pct_expressing_group_condition.csv` (new, `src/71_pct_by_condition.py` on Modal, atlas on the
+  volume, same definition as Zaki's pct). Re-weighting it by cell counts reproduces the pooled table to 1e-4.
+- **Control** (added so (b) has something to beat): the same pooled filter, just loosened until it admits as many
+  pairs as (b). That happens at 8%.
+- **"Signal" measure, chosen before running:** share of pairs whose ligand is in an MSigDB Hallmark inflammation set
+  (Inflammatory Response, TNF-a via NF-kB, IL-6/JAK/STAT3, IFN-g Response; 544 genes, from `ref/cache`).
+
+| config | qualifying pairs | added | added excl. OSM | added with raw > 1 | OSM pairs | new genes | inflammation share (all / added) |
+|---|---|---|---|---|---|---|---|
+| baseline (current) | 82 | – | – | – | 0 | – | 33% / – |
+| **(b)** 10% of *inflamed* cells | 108 | 26 | **26** | 17 | **0** | 30 | 32% / **31%** |
+| **(a)** + monocyte sender | 108 | 26 | **24** | 6 | **2** | 15 | 44% / **77%** |
+| control: pooled filter at 8% | 112 | 30 | 30 | 16 | 0 | 35 | 30% / 20% |
+
+No config loses any baseline pair.
+
+**(b) does not rescue OSM, and the prior does not hold for the IL-6 family.** Even in *inflamed* macrophages OSM is in
+3.3% of cells, IL6 1.7%, LIF 0.2%, IL11 0.1%, so pooling is not why they fail. These ligands are rare in macrophages.
+(b) does add 26 other pairs, all with rising ligands (median rise 0.58 vs 0.39 for the control). But:
+- **16 of its 26 are the same pairs the plain 8% control adds** (HBEGF->EGFR, VEGFA->NRP1, PLAU->PLAUR,
+  CCL8->CCR5, IGF1->IGF1R, plus 3 glutamate-receptor pairs).
+- **Its added pairs are no more inflammatory than baseline (31% vs 33%).**
+- (b)-only pairs: TGFA->EGFR, LGALS9->HAVCR2 (TIM-3), LGALS9->P4HB, ANXA1->FPR2, APP->FPR2, PVR->CD226,
+  RARRES2->CCRL2, CD320->JAML, SEMA4D->PTPRC, APP->TNFRSF21.
+- Reading: it adds pairs broadly, but about what any looser threshold would. It is a defensible principle (the
+  channel scores inflamed signalling, so filter on inflamed cells), not evidence of a bias specific to inflammation.
+
+**(a) recovers OSM strongly and its other additions are inflammation-enriched.** OSM is in 16.4% of inflamed monocytes.
+monocyte->fibroblast OSM->OSMR+IL6ST raw = **24.9, 3x the current #1 pair** (ICAM1, 8.1); OSM->LIFR 15.4. Besides OSM:
+RNASET2->TLR8, CD274(PD-L1)->CD80, CD44->TYROBP, CD48->CD244, FTH1/FTL->SCARA5 (raw > 1), and 18 weak ones (TGFB1,
+TNFSF10, SEMA4D, raw < 0.7). 77% of the added ligands are in the Hallmark inflammation sets, vs 33% at baseline.
+- Caveat 1: this widens the scope. A new sender adds pairs by construction, so 24 is not comparable with (b)'s 26.
+- Caveat 2 (integration): OSMR/IL6ST/LIFR score under `fibroblast` (fine). OSM itself and the other monocyte
+  ligands would have `cell_type = monocyte`, which the contract does not allow and which merge would drop. That needs
+  either a contract/merge change or dropping the monocyte-side rows (keeping only the receptor genes).
+
+**My reading against the test:** neither one "only rescues OSM".
+- **(b)** passes on count but fails on signal: it adds what loosening adds, and it does not touch OSM.
+- **(a)** passes on both count and signal, but it is a change of scope, not a bias fix.
+
+Either way the rationale should say that the macrophage -> fibroblast OSM axis is not supported in this atlas: OSM
+comes from monocytes (16% of inflamed monocytes vs 3% of inflamed macrophages).
+
+## Questions for Zaki / Finn
+1. Circuit: take (a) (with the cell_type decision above), (b), both, or (c)? My recommendation: (a), with the reason
+   stated in the rationale. (b) only if you want the inflamed-cells rule for its own sake: it does not change OSM.
+   Nothing is rebuilt until you say so.
 
 ## Done since last update
 - S5 already done by Zaki (08d5ffd). S4 skipped as ordered.

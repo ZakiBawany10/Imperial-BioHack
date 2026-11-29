@@ -1,0 +1,5 @@
+config,qualifying,added,added_excl_OSM,OSM_pairs_added,lost,genes_scored,new_genes,infl_share_all,infl_share_added,median_dL_added,control_threshold
+baseline,82,0,0,0,0,106,0,0.32926829268292684,,,
+b_inflamed_pct,108,26,26,0,0,136,30,0.32407407407407407,0.3076923076923077,0.5761999999999996,
+a_monocyte_sender,108,26,24,2,0,121,15,0.4351851851851852,0.7692307692307693,0.12590000000000057,
+control_pooled_loosened,112,30,30,0,0,141,35,0.29464285714285715,0.2,0.3927999999999998,0.08
