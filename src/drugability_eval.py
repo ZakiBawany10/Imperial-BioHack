@@ -35,7 +35,7 @@ PURSUED = {
     "DHFR": "methotrexate", "PPARG": "mesalazine", "PTGS2": "mesalazine", "SMAD7": "mongersen",
     "CCR9": "vercirnon", "ICAM1": "alicaforsen", "CXCL10": "eldelumab", "MMP9": "andecaliximab",
     "IL6": "PF-04236921/olamkicept", "IL13": "tralokinumab", "IL17A": "secukinumab", "IFNG": "fontolizumab",
-    "TLR9": "cobitolimod", "PDE4A": "apremilast", "PDE4B": "apremilast", "IL1RL2": "spesolimab",
+    "TLR9": "cobitolimod", "PDE4A": "apremilast", "PDE4B": "apremilast", "IL36R": "spesolimab",  # was IL1RL2: renamed IL36R; OT + our scores use the new symbol
     "MAP3K8": "tilpisertib", "PTGER4": "EP4 agonist", "IL7R": "lusvertikimab", "CD40": "iscalimab",
     "IL22RA1": "IL-22Fc", "CSF2RA": "sargramostim", "IL2RA": "low-dose IL-2/basiliximab", "IL6ST": "olamkicept",
     "IMPDH2": "mycophenolate", "CCL11": "bertilimumab", "IL10": "ilodecakin", "ITGAL": "efalizumab",
