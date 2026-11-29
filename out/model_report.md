@@ -158,3 +158,8 @@ only 8-18 known targets testable per cell type, an AUROC of 0.6 cannot be told a
 evidence that the model fails. Most known targets cannot be tested at all (fewer than 20 of 200 cells express
 them: TNF, IL23A, IL12B, S1PR1...), which is why n is small. This is why the knockout is weighted 0.10 and
 reported as a supporting signal, not used to pick genes.
+
+Name check: PURSUED lists IL36R under its old symbol IL1RL2, and the knockout file uses IL36R, so a symbol
+match would silently drop it. It makes no difference here: IL36R is untestable in both cell types (7 and 1 of
+200 cells, `null_z` empty), so it is excluded before the test either way. IL1RL2 is the only PURSUED symbol
+that is not a current HGNC name. The n values above are unaffected.
