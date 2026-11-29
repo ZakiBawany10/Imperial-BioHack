@@ -33,14 +33,18 @@ def tiered(d, tiers):
     d = d.copy(); d["tier"] = tiers(d)
     return d.sort_values(["tier", "final_score", "symbol"], ascending=[True, False, True])
 
-def spec(clin=0.75, gen_sup=0.5, gen_strong=0.8, atlas="rna", swap23=False):
+# tier order: which tier is placed 1st, 2nd, 3rd, 4th. Default = the Z13 spec.
+ORDERS = {"": (1, 2, 3, 4), " 3<->2": (1, 3, 2, 4), " 2<->1": (2, 1, 3, 4)}
+
+
+def spec(clin=0.75, gen_sup=0.5, gen_strong=0.8, atlas="rna", order=(1, 2, 3, 4)):
     def f(d):
         c = d.score_clinical >= clin
         a = rna(d) if atlas == "rna" else (d.score_disease >= atlas)
         g = d.score_genetic >= gen_sup
         t = np.select([c & (a | g), (d.score_genetic >= gen_strong) & a, c & ~rna(d)], [1, 2, 3], 4)
-        if swap23: t = np.select([t == 2, t == 3], [3, 2], t)
-        return t
+        pos = {tier: i for i, tier in enumerate(order, 1)}
+        return np.vectorize(pos.get)(t)
     return f
 
 rows = [ev("Sub 1 (as submitted)", s1), ev("S2 by score", s2)]
@@ -48,13 +52,18 @@ for clin in (0.75, 0.5):
     for gs in (0.3, 0.5):
         for gst in (0.7, 0.8, 0.9):
             for atlas in ("rna", 0.5):
-                for sw in (False, True):
-                    rows.append(ev(f"tiers clin>={clin} gen>={gs} strong>={gst} atlas={atlas}{' 3<->2' if sw else ''}",
-                                   tiered(s2, spec(clin, gs, gst, atlas, sw))))
+                for lab, order in ORDERS.items():
+                    rows.append(ev(f"tiers clin>={clin} gen>={gs} strong>={gst} atlas={atlas}{lab}",
+                                   tiered(s2, spec(clin, gs, gst, atlas, order))))
 rows.append(ev("anchors first, then score", tiered(s2, lambda d: np.where(d.anchor == 1, 1, 2))))
 rows.append(ev("genetic+clinical sum", s2.assign(x=s2.score_genetic + s2.score_clinical).sort_values("x", ascending=False)))
 t = table(rows)
 pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 70)
 print(t.sort_values("mean_ap", ascending=False).head(15).to_string())
 print(t.loc[["Sub 1 (as submitted)", "S2 by score"]].to_string())
+# the five OT slices (ot100/200/300, genetic, clinical) are nested: read pursued and exper on their own
+used = "tiers clin>=0.75 gen>=0.3 strong>=0.9 atlas=rna"
+key = ["ot300_ap", "pursued_ap", "exper_ap", "mean_ap"]
+print("\ntier-order comparison at the thresholds in use:")
+print(t.loc[[used + lab for lab in ORDERS], key].rename(index=lambda i: i.replace(used, "spec") or "spec").to_string())
 t.to_csv(args.out)

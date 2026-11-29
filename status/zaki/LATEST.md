@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 23:59
+Updated: 00:10
 
 ## FINN
 - `scores_perturbation.csv` `run` column says ko_2500 on all 5,204 rows, incl. the 204 new sub2 rows. Cosmetic; fix if you rebuild.
@@ -30,6 +30,10 @@ Updated: 23:59
   Top 100: 29 genes untestable in their scored cell type, 24 of them anchors.
 - F13A1 / TNFSF13B re-check: out of the top 100 on the fresh knockout (109, 114).
 - Rationale facts collected in `docs/rationale_sub2_notes.md`, incl. the filter-change disclosure rule.
+- Tier order re-test on S2f_ko427: T2 above T1 gives ot300 AP .582 -> .617, exper .305 -> .304, pursued
+  .554 -> .353. Not close: T1 stays first. tier_eval.py now sweeps 3 tier orders and prints ot300/pursued/exper AP.
+- scores_direction.csv: not weighted, merge.py does not read it. 4 confident calls in the top 100 (CD80, CCL2,
+  FCGR2B activate; PRKAA1 block). Written up as a negative result in docs/rationale_sub2_notes.md.
 - Waiting on: Finn's circuit rebuild (OSM filter fix) -> one more rebuild + tier_eval.
 
 ## Questions for Zaki

@@ -12,3 +12,4 @@
 23:28 | Z14 Sub 2 shape + 07:00 checklist in INSTRUCTIONS; stale docs xlsx deleted | stop; Z15 07:00 | none
 23:41 | circuit 0.15 vs 0.10 test, merge.py --name/--perturbation/--circuit/--w-circuit, tier_eval path arg | Zaki picks circuit weight; fresh KO + rescale | none
 23:59 | fresh KO build S2f_ko427; item 7 tested + reverted; circuit 0.15 re-confirmed; rationale notes | Finn circuit rebuild | none
+00:10 | tier 2-first test (T1 stays), direction negative result, theme + Sub 1 comparison in rationale notes | Finn circuit rebuild | theme list mismatch (0/10 vs 1)
