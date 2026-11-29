@@ -18,3 +18,4 @@
 01:35 | theme lists ref/ibd_themes.csv + src/73_theme_coverage.py; claim: autophagy 1->3, IL-23 4->5 confirmed, trafficking/complement list-dependent; domain check of final 100 (PTGS1/2, GUCY2C/NTSR1/CNR1, ELANE, symbols) | Zaki decides flags | none
 01:50 | domain check of genetics-swap proposal: 'not expressed' true only for IL23R/IL10/FUT2; NFKBIA/SMAD3 weak targets; suggest IL23R, IL10, RIPK2, IL7R, GPR35 replacing artefact anchors | Zaki decides | none
 11:20 | video deck + voiceover script in video/ | Zaki: Sub 2 score for slide 12; OK video/ folder | none
+11:35 | voiceover script trimmed to ~2:30 (330 words) in video/ | none | none
