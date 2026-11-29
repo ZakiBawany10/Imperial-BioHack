@@ -15,8 +15,10 @@ Variants (default output is untouched by them):
        scores/scores_circuit.csv, the signalling circuit 0.15); tract_multiplier replaced by
        drugability v2's drug_multiplier x direction_factor (out/drugability/drugability_scores.csv);
        B's anchor rule, except direction-flagged genes (direction_factor < 1) are never anchors.
-       Two hand-checked anchors are also removed (ANCHOR_DROP_HANDCHECK).
-       Fails loudly unless there are exactly 43 anchors and none of the 18 co-medication
+       Three hand-checked anchors are also removed (ANCHOR_DROP_HANDCHECK), and three named
+       genetic positive controls (ref/genetic_controls.csv) are guaranteed a place.
+       Fails loudly unless there are exactly 42 clinical anchors + 3 genetic controls, none of the
+       excluded genes is in the top 100, smoke >= 8/9 and check_contract passes; and none of the 18 co-medication
        artefacts is in the top 100. The top 100 is then re-ordered by confidence tier (Z13);
        membership is unchanged. --order score keeps the plain score order.
 """
@@ -48,8 +50,14 @@ CO_MEDICATION = ["ATP4A", "ATP4B", "CRBN", "CUL4A", "DDB1", "GHR", "GIPR", "GLP1
                  "NCBP1", "NCBP2", "PPARA", "RBX1", "SLC5A2", "SLC6A2", "SLC6A3", "XDH"]
 # Decision 01:30 (Zaki): an anchor is removed only if it was flagged in the hand-check
 # (ref/direction_flags.csv) AND appears on none of our evidence lists. These two are ranked on score.
-ANCHOR_DROP_HANDCHECK = ["NTSR1", "CNR1"]
-EXPECTED_ANCHORS_S2 = 43    # 63 (Sub 1) - 18 co-medication - 2 hand-check
+ANCHOR_DROP_HANDCHECK = ["NTSR1", "CNR1", "MS4A1"]
+EXPECTED_ANCHORS_S2 = 42    # 63 (Sub 1) - 18 co-medication - 3 hand-check
+# Decision 02:00 (Zaki): named genetic positive controls, one reason each. A list, not a threshold.
+GENETIC_CONTROLS = Path("ref/genetic_controls.csv")
+EXPECTED_GENETIC_CONTROLS = 3
+GENETIC_CONTROLS_TIER = 2   # by the rules IL7R / RIPK2 land at 99-100; tier 2 scored better (pursued + exper AP)
+SMOKE = ["TNF", "TNFSF15", "ITGA4", "IL23A", "IL12B", "JAK1", "IL6ST", "OSMR", "IL11"]
+SMOKE_MIN = 8
 # Immediate-early / dissociation-stress genes (van den Brink et al. 2017, Nat Methods core set).
 # Enzymatic dissociation induces them ex vivo, so a knockout "hit" on them is technical: FOS was the
 # top knockout hit (z 14.8, out/model_report.md). They get no perturbation credit; genetics and the
@@ -191,19 +199,28 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
         is_anchor &= best.direction_factor == 1
         is_anchor &= ~best.symbol.isin(ANCHOR_DROP_HANDCHECK)
     best["anchor"] = is_anchor.astype(int)
+    best["genetic_control"] = 0
+    if drug:
+        gc = pd.read_csv(GENETIC_CONTROLS)
+        absent = sorted(set(gc.ensembl_id) - set(best.ensembl_id))
+        assert not absent, f"genetic controls not in the ranking (filtered?): {absent}"
+        best["genetic_control"] = best.ensembl_id.isin(gc.ensembl_id).astype(int)
+    best["guaranteed"] = ((best.anchor == 1) | (best.genetic_control == 1)).astype(int)
     if anchors:
-        n_anchor = int(best.anchor.sum())
-        assert n_anchor <= TOP_N, f"{n_anchor} anchors do not fit in the top {TOP_N}"
-        fill = best[best.anchor == 0].head(TOP_N - n_anchor).index
-        in_top = best.index.isin(fill) | (best.anchor == 1).values
+        n_anchor = int(best.guaranteed.sum())
+        assert n_anchor <= TOP_N, f"{n_anchor} guaranteed genes do not fit in the top {TOP_N}"
+        fill = best[best.guaranteed == 0].head(TOP_N - n_anchor).index
+        in_top = best.index.isin(fill) | (best.guaranteed == 1).values
         best = pd.concat([best[in_top], best[~in_top]]).reset_index(drop=True)
-        print(f"anchors: {n_anchor} forced into the top {TOP_N}")
+        print(f"guaranteed: {int(best.anchor.sum())} clinical anchors + {int(best.genetic_control.sum())} "
+              f"genetic controls forced into the top {TOP_N}")
     best.insert(0, "rank", np.arange(1, len(best) + 1))
     return best
 
 
-def order_by_tier(best: pd.DataFrame) -> pd.DataFrame:
-    """Z13: re-order the top 100 by confidence tier; ranks 101+ keep the score order."""
+def order_by_tier(best: pd.DataFrame, controls_tier: int | None = None) -> pd.DataFrame:
+    """Z13: re-order the top 100 by confidence tier; ranks 101+ keep the score order.
+    controls_tier: put the genetic positive controls in this tier instead of where the rules put them."""
     top, rest = best.head(TOP_N).copy(), best.iloc[TOP_N:].copy()
     clinical = top.score_clinical >= TIER_CLINICAL
     atlas = top[EXPR].sum(axis=1) > 0
@@ -211,6 +228,8 @@ def order_by_tier(best: pd.DataFrame) -> pd.DataFrame:
         [clinical & (atlas | (top.score_genetic >= TIER_GENETIC_SUPPORT)),
          (top.score_genetic >= TIER_GENETIC_STRONG) & atlas,
          clinical & ~atlas], [1, 2, 3], 4)
+    if controls_tier is not None and "genetic_control" in top:
+        top.loc[top.genetic_control == 1, "confidence_tier"] = controls_tier
     rest["confidence_tier"] = 0
     top = top.sort_values(["confidence_tier", "final_score", "symbol"], ascending=[True, False, True])
     out = pd.concat([top, rest]).reset_index(drop=True)
@@ -226,8 +245,15 @@ def check_s2(best: pd.DataFrame) -> None:
     top = best.head(TOP_N)
     problems = []
     n_anchor = int(best.anchor.sum())
+    n_gc = int(best.genetic_control.sum())
     if n_anchor != EXPECTED_ANCHORS_S2:
-        problems.append(f"anchor count is {n_anchor}, expected {EXPECTED_ANCHORS_S2} (Sub 1 had 63)")
+        problems.append(f"clinical anchor count is {n_anchor}, expected {EXPECTED_ANCHORS_S2} (Sub 1 had 63)")
+    if n_gc != EXPECTED_GENETIC_CONTROLS:
+        problems.append(f"genetic control count is {n_gc}, expected {EXPECTED_GENETIC_CONTROLS}")
+    n_guar = int(best.guaranteed.sum())
+    if n_guar != EXPECTED_ANCHORS_S2 + EXPECTED_GENETIC_CONTROLS or int(top.guaranteed.sum()) != n_guar:
+        problems.append(f"guaranteed: {n_guar} total, {int(top.guaranteed.sum())} in the top {TOP_N}; "
+                        f"expected {EXPECTED_ANCHORS_S2 + EXPECTED_GENETIC_CONTROLS}, all in")
     flags = set(pd.read_csv("ref/direction_flags.csv", comment="#").symbol)
     unflagged = sorted(set(ANCHOR_DROP_HANDCHECK) - flags)
     if unflagged:
@@ -235,13 +261,14 @@ def check_s2(best: pd.DataFrame) -> None:
     still = sorted(best[best.symbol.isin(ANCHOR_DROP_HANDCHECK) & (best.anchor == 1)].symbol)
     if still:
         problems.append(f"hand-check drops still anchors: {still}")
-    if not top.anchor.sum() == n_anchor:
-        problems.append(f"only {int(top.anchor.sum())} of {n_anchor} anchors made the top {TOP_N}")
     missing = sorted(set(CO_MEDICATION) - set(best.symbol))
     rank = best.set_index("symbol")["rank"]
-    inside = sorted(g for g in CO_MEDICATION if g in rank and rank[g] <= TOP_N)
+    inside = sorted(g for g in CO_MEDICATION + ANCHOR_DROP_HANDCHECK if g in rank and rank[g] <= TOP_N)
     if inside:
-        problems.append(f"co-medication genes still in the top {TOP_N}: {inside}")
+        problems.append(f"excluded genes (co-medication / hand-check) still in the top {TOP_N}: {inside}")
+    smoke = [g for g in SMOKE if g in set(top.symbol)]
+    if len(smoke) < SMOKE_MIN:
+        problems.append(f"smoke test {len(smoke)}/{len(SMOKE)}, need >= {SMOKE_MIN}")
     anchored = sorted(best[best.symbol.isin(CO_MEDICATION) & (best.anchor == 1)].symbol)
     if anchored:
         problems.append(f"co-medication genes still anchors: {anchored}")
@@ -251,7 +278,8 @@ def check_s2(best: pd.DataFrame) -> None:
         raise SystemExit("Z12 CHECK FAILED:\n  " + "\n  ".join(problems))
     where = ", ".join(f"{g} {rank[g]}" for g in sorted(rank.index.intersection(CO_MEDICATION),
                                                        key=lambda g: rank[g]))
-    print(f"Z12 checks OK: {n_anchor} anchors (no {'/'.join(ANCHOR_DROP_HANDCHECK)}), all in the top {TOP_N}; 0 of 18 co-medication genes "
+    print(f"Z12 checks OK: {n_anchor} clinical anchors (no {'/'.join(ANCHOR_DROP_HANDCHECK)}) + {n_gc} genetic "
+          f"controls, all in the top {TOP_N}; smoke {len(smoke)}/{len(SMOKE)}; 0 of 18 co-medication genes "
           f"in the top {TOP_N}.\n  their ranks: {where}"
           + (f"\n  not ranked at all (filtered): {missing}" if missing else ""))
 
@@ -268,6 +296,8 @@ def main() -> None:
     ap.add_argument("--circuit", help=f"S2 only: circuit file (default {CIRCUIT}); 'none' = absent")
     ap.add_argument("--ko-missing", choices=KO_MISSING_MODES, default="zero",
                     help="S2 only: how an untested knockout row counts (see KO_MISSING_MODES)")
+    ap.add_argument("--controls-tier", type=int, choices=[0, 1, 2, 3, 4], default=GENETIC_CONTROLS_TIER,
+                    help=f"S2 only: confidence tier for the genetic controls (default {GENETIC_CONTROLS_TIER}; 0 = by the rules)")
     ap.add_argument("--w-circuit", type=float,
                     help="S2 only: circuit weight; the difference from 0.15 goes to (or comes from) "
                          "specificity and disease equally, so Open Targets stays at 0.50")
@@ -299,7 +329,7 @@ def main() -> None:
     if s2:
         check_s2(best)
         if args.order == "tier":
-            best = order_by_tier(best)
+            best = order_by_tier(best, controls_tier=args.controls_tier or None)
     if args.variant:
         Path("out/variants").mkdir(parents=True, exist_ok=True)
         tag = args.name or args.variant
@@ -312,6 +342,12 @@ def main() -> None:
     top[["rank", "symbol"]].rename(columns={"symbol": "gene"}).to_csv(f"{sub}.csv", index=False)
     top.to_csv(f"{sub}_annotated.csv", index=False)
     print(f"wrote {sub}.csv")
+    if s2:  # hard check: the contract, as a separate process, fails the build loudly
+        import subprocess, sys
+        res = subprocess.run([sys.executable, "src/check_contract.py", f"{sub}.csv"], capture_output=True, text=True)
+        print(res.stdout.strip())
+        if res.returncode != 0:
+            raise SystemExit(f"check_contract.py FAILED on {sub}.csv")
 
     cols = ["rank", "symbol", "cell_type", *weights, "multiplier", "soft_downweighted",
             "final_score"]

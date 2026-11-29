@@ -64,6 +64,9 @@ print(t.loc[["Sub 1 (as submitted)", "S2 by score"]].to_string())
 # the five OT slices (ot100/200/300, genetic, clinical) are nested: read pursued and exper on their own
 used = "tiers clin>=0.75 gen>=0.3 strong>=0.9 atlas=rna"
 key = ["ot300_ap", "pursued_ap", "exper_ap", "mean_ap"]
+written = s2_written = pd.read_csv(args.annotated).symbol.tolist()
+print("\nAP on the order AS WRITTEN in the file (the sweep below re-derives tiers and ignores it):")
+print("  " + "  ".join(f"{k}_ap {E.ap100(written, v):.4f}" for k, v in P.items()))
 print("\ntier-order comparison at the thresholds in use:")
 print(t.loc[[used + lab for lab in ORDERS], key].rename(index=lambda i: i.replace(used, "spec") or "spec").to_string())
 t.to_csv(args.out)
