@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 09:50
+Updated: 10:15
 
 ## FINN
 - **S2k_final is on origin/main (7e82f28, pushed):** `out/variants/submission_S2k_final.csv` (+ `_annotated.csv`),
@@ -14,7 +14,11 @@ Updated: 09:50
   fibroblast / macrophage). Knockout credit is zeroed for 14 dissociation-stress genes (FOS etc.).
 
 ## Done since last update
-- **S2n_cov4 built (named coverage swaps), NOT yet adopted.** `ref/coverage_swaps.csv` + `apply_coverage` in merge.py
+- **Submission 2 = S2n_cov4, adopted** (commit "Submission 2: S2n_cov4 + rationale v5"). `out/submission.csv` and
+  `_annotated.csv` = `out/variants/submission_S2n_cov4*` (byte-identical); `out/rationale.md` = rationale v5 (338 words).
+  check_contract OK, 100 rows, header `rank,gene`, ranks 1-100, no duplicates, smoke 8/9. Themes: autophagy 4, IL-23/Th17 5,
+  TNF/NF-kB 3, JAK-STAT 8, trafficking 12, fibrosis/ECM 3, epithelial barrier 3, innate/complement 1. Upload pending (Zaki).
+- **S2n_cov4 built (named coverage swaps)** (adopted, see above). `ref/coverage_swaps.csv` + `apply_coverage` in merge.py
   (after tie-breaks, before tiering; `--no-coverage` reproduces S2m_il1r1 byte-for-byte). Two themes had one gene each,
   fibrosis/ECM (MMP9) and epithelial barrier (PTGER4); each gets two named in-genes: fibrosis_ecm 1->3 (FAP for SIRAL2, TGFB1 for PDE8A), epithelial_barrier 1->3 (FUT2 for NEGR1,
   ERRFI1 for PPIF); in-genes tier 4 at ranks 97-100; no theme loses a gene. Out-genes: NEGR1 on 1 list (genetic),
