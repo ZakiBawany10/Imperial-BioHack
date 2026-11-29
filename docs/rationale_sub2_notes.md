@@ -113,3 +113,19 @@ Draft rationale: `out/rationale_sub2_draft.md` (not final).
   8 -> 12 of 16 (CCL2 CCR2 ITGAL VCAM1), IL-23/Th17 4 -> 5 (TRAF3IP2), innate/complement 0 -> 1 (C3), none down.
   Differs from Zaki's tally (12-gene autophagy list, trafficking 6 -> 8, complement 2 -> 3).
 - S2i testability: 27 of 100 untestable, 22 of them anchors.
+
+## S2k_final (Zaki, 02:00) -- the list as committed (7e82f28)
+- MS4A1 out of anchors (same rule). 42 clinical anchors + 3 genetic controls (ref/genetic_controls.csv,
+  one reason each) = 45 guaranteed (Sub 1: 63). Controls placed in tier 2 (IL7R 51, GPR35 52, RIPK2 53):
+  as-written pursued AP .5522 -> .5555, exper .3280 -> .3324 vs leaving them at 99-100 by the rules.
+- vs S2i_cut2: in GPR35 IL7R RIPK2; out MS4A1 (-> 1992), IL1R1 (-> 101), IPMK (-> 102). vs Sub 1: 73 kept, 27 new.
+- Hits: ot100 37, ot200 56, ot300 70, genetic 46, clinical 37, exper 51, pursued 35. pursued AP .556, exper AP .332.
+- Guaranteed 45: atlas + model channels alone pick 3 (CD80 ITGA4 JAK2); 15 have no RNA evidence.
+- Nominated 55; 10 on none of the seven evidence lists: C3 CCL8 CD244 (circuit) CDH13 FADS1 GART PDE8A PPIF RELT SIRAL2.
+- Knockout vs known targets (Finn, 74cacd0, reproduced, 2,000-shuffle permutation): current file fibro AUROC 0.61
+  p 0.20 (12 known), macro 0.53 p 0.72 (18 known). Underpowered, not evidence of failure.
+- Symbols: Open Targets uses IL36R and SIRAL2; only the atlas gene map has IL1RL2 / FAM118A. No other mismatch.
+  drugability_eval.PURSUED keys spesolimab as IL1RL2, so our IL36R is not counted: pursued hits 35 (36 if fixed),
+  pursued AP .556 (.569 if fixed). Not changed (Finn's file).
+- S2l_floor (test, not adopted): out FADS1 PDE8A RELT GART SIRAL2 PPIF CDH13; in IL1R1 IPMK USP25 CACNA1C CPEB4
+  DUSP22 ADCY7 (all genetics-list genes). ot300 70 -> 74, genetic 46 -> 53, pursued AP .556 -> .550. Circular.

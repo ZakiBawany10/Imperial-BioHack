@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 01:05
+Updated: 01:27
 
 ## FINN
 - `scores_perturbation.csv` `run` column says ko_2500 on all 5,204 rows, incl. the 204 new sub2 rows. Cosmetic; fix if you rebuild.
@@ -36,9 +36,11 @@ Updated: 01:05
   FCGR2B activate; PRKAA1 block). Written up as a negative result in docs/rationale_sub2_notes.md.
 - S2h_circuit_mono (Finn 14bb5f6, monocyte senders): same 100 as S2f, order only; OSMR 33->32, IL6ST 82->67,
   CD80 19->8 (circuit only). pursued AP .554 -> .544, mean .424 -> .420. Checks + contract OK.
-- **S2i_cut2 = final list candidate**: `python3 src/merge.py --variant S2 --name S2i_cut2`; 43 anchors
+- **S2k_final committed (7e82f28)**: 42 clinical anchors + 3 genetic controls (GPR35 IL7R RIPK2, tier 2), MS4A1 out;
+  hard checks incl. smoke + contract; row in out/variants/BUILDS.csv. out/submission.csv still Sub 1 (10:30).
+- (superseded) S2i_cut2: `python3 src/merge.py --variant S2 --name S2i_cut2`; 43 anchors
   (NTSR1, CNR1 removed), check updated; IL1R1 + IPMK in. Not committed to out/ yet.
-- Z16 rationale: full draft `out/rationale_sub2_draft.md` (795 words, NOT committed, Zaki reviewing).
+- Z16 rationale: draft v2 `out/rationale_sub2_draft.md`, ~420 words, five graded headings. NOT committed.
 
 ## Questions for Zaki
 1. T3 above T2: pursued AP 0.554 vs 0.544, mean AP lower. Kept spec order.
