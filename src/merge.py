@@ -17,6 +17,9 @@ Variants (default output is untouched by them):
        B's anchor rule, except direction-flagged genes (direction_factor < 1) are never anchors.
        Three hand-checked anchors are also removed (ANCHOR_DROP_HANDCHECK), and three named
        genetic positive controls (ref/genetic_controls.csv) are guaranteed a place.
+       Named, hand-checked tie-breaks (ref/tiebreaks.csv) then swap a gene at the cut for the
+       next one below it when the two are within max_gap on score; --no-tiebreaks skips them
+       (to rebuild S2k_final and earlier).
        Fails loudly unless there are exactly 42 clinical anchors + 3 genetic controls, none of the
        excluded genes is in the top 100, smoke >= 8/9 and check_contract passes; and none of the 18 co-medication
        artefacts is in the top 100. The top 100 is then re-ordered by confidence tier (Z13);
@@ -55,6 +58,10 @@ EXPECTED_ANCHORS_S2 = 42    # 63 (Sub 1) - 18 co-medication - 3 hand-check
 # Decision 02:00 (Zaki): named genetic positive controls, one reason each. A list, not a threshold.
 GENETIC_CONTROLS = Path("ref/genetic_controls.csv")
 EXPECTED_GENETIC_CONTROLS = 3
+# Decision 02:30 (Zaki): a near-tie at the cut goes to the gene with external evidence. Named pairs,
+# one reason each; each is asserted (out-gene in the top 100, in-gene outside, gap <= max_gap,
+# neither guaranteed) so a rebuild that changes the scores fails instead of swapping blindly.
+TIEBREAKS = Path("ref/tiebreaks.csv")
 GENETIC_CONTROLS_TIER = 2   # by the rules IL7R / RIPK2 land at 99-100; tier 2 scored better (pursued + exper AP)
 SMOKE = ["TNF", "TNFSF15", "ITGA4", "IL23A", "IL12B", "JAK1", "IL6ST", "OSMR", "IL11"]
 SMOKE_MIN = 8
@@ -118,8 +125,44 @@ def add_cell_channel(df: pd.DataFrame, path: Path, col: str, extra: list[str] = 
     return df
 
 
+def apply_tiebreaks(best: pd.DataFrame) -> pd.DataFrame:
+    """Swap each named out-gene (in the top 100) with its in-gene (outside it). Score order is kept
+    in the columns; only membership of the top 100 changes. Fails loudly if a pair no longer holds."""
+    tb = pd.read_csv(TIEBREAKS)
+    best = best.copy()
+    best["tiebreak"] = ""
+    pos = {e: i for i, e in enumerate(best.ensembl_id)}
+    problems = []
+    for r in tb.itertuples():
+        if r.in_ensembl_id not in pos or r.out_ensembl_id not in pos:
+            problems.append(f"{r.in_symbol}/{r.out_symbol}: not both ranked"); continue
+        i, o = pos[r.in_ensembl_id], pos[r.out_ensembl_id]
+        gi, go = best.iloc[i], best.iloc[o]
+        if not (o < TOP_N <= i):
+            problems.append(f"{r.in_symbol} at {i + 1} / {r.out_symbol} at {o + 1}: not across the cut")
+        if gi.guaranteed or go.guaranteed:
+            problems.append(f"{r.in_symbol}/{r.out_symbol}: a guaranteed gene cannot be tie-broken")
+        gap = go.final_score - gi.final_score
+        if not 0 <= gap <= r.max_gap:
+            problems.append(f"{r.in_symbol}/{r.out_symbol}: score gap {gap:.4f} not in [0, {r.max_gap}]")
+        if problems:
+            continue
+        idx = best.index.tolist()
+        idx[i], idx[o] = idx[o], idx[i]
+        best = best.loc[idx].reset_index(drop=True)
+        pos = {e: k for k, e in enumerate(best.ensembl_id)}
+        best.loc[pos[r.in_ensembl_id], "tiebreak"] = "in"
+        best.loc[pos[r.out_ensembl_id], "tiebreak"] = "out"
+        print(f"tie-break: {r.in_symbol} ({gi.final_score:.4f}) in, {r.out_symbol} "
+              f"({go.final_score:.4f}) out, gap {gap:.4f}")
+    if problems:
+        raise SystemExit("TIE-BREAK FAILED:\n  " + "\n  ".join(problems))
+    return best
+
+
 def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
-                  anchors: bool = False, drug: bool = False, ko_missing: str = "zero") -> pd.DataFrame:
+                  anchors: bool = False, drug: bool = False, ko_missing: str = "zero",
+                  tiebreaks: bool = False) -> pd.DataFrame:
     """One row per surviving gene, best first, with the winning cell type.
 
     drug=True (Sub 2): drug_multiplier x direction_factor replaces tract_multiplier, and
@@ -214,6 +257,8 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
         best = pd.concat([best[in_top], best[~in_top]]).reset_index(drop=True)
         print(f"guaranteed: {int(best.anchor.sum())} clinical anchors + {int(best.genetic_control.sum())} "
               f"genetic controls forced into the top {TOP_N}")
+    if tiebreaks:
+        best = apply_tiebreaks(best)
     best.insert(0, "rank", np.arange(1, len(best) + 1))
     return best
 
@@ -301,6 +346,8 @@ def main() -> None:
     ap.add_argument("--w-circuit", type=float,
                     help="S2 only: circuit weight; the difference from 0.15 goes to (or comes from) "
                          "specificity and disease equally, so Open Targets stays at 0.50")
+    ap.add_argument("--no-tiebreaks", action="store_true",
+                    help=f"S2 only: skip the named tie-breaks in {TIEBREAKS} (S2k_final and earlier)")
     args = ap.parse_args()
     s2 = args.variant == "S2"
     if not s2 and (args.name or args.perturbation or args.circuit or args.w_circuit is not None):
@@ -325,7 +372,8 @@ def main() -> None:
 
     best = build_ranking(weights, neutral_missing=args.variant == "C",
                          anchors=args.variant in ("B", "S2"), drug=s2,
-                         ko_missing=args.ko_missing if s2 else "zero")
+                         ko_missing=args.ko_missing if s2 else "zero",
+                         tiebreaks=s2 and not args.no_tiebreaks)
     if s2:
         check_s2(best)
         if args.order == "tier":

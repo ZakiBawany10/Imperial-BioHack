@@ -1,0 +1,2 @@
+in_symbol,in_ensembl_id,out_symbol,out_ensembl_id,max_gap,reason
+IL1R1,ENSG00000115594,CDH13,ENSG00000140945,0.005,"Last slot is a near-tie on score (CDH13 0.4252 vs IL1R1 0.4236). IL1R1 is on three external evidence lists (ot200, ot300, genetic), is the target of an approved IL-1 receptor antagonist (anakinra) and is detected in 61% of fibroblasts; CDH13 is on none of the seven lists. Decision 02:30 (Zaki)."

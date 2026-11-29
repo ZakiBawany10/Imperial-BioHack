@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 01:32
+Updated: 02:20
 
 ## FINN
 - **S2k_final is on origin/main (7e82f28, pushed):** `out/variants/submission_S2k_final.csv` (+ `_annotated.csv`),
@@ -14,6 +14,9 @@ Updated: 01:32
   fibroblast / macrophage). Knockout credit is zeroed for 14 dissociation-stress genes (FOS etc.).
 
 ## Done since last update
+- **S2m_il1r1 is the submission candidate** (replaces S2k_final): named tie-break in merge.py + `ref/tiebreaks.csv`,
+  IL1R1 (0.4236) in, CDH13 (0.4252) out at 100; all else identical; all hard checks OK; `--no-tiebreaks` reproduces
+  S2k_final byte-for-byte. ot200/ot300/genetic +1 hit each. out/submission.csv still Sub 1 until 10:30 (Z17).
 - Z10 (69cbf1a 1b243b5 220f369), Z11 (d701e62), Z12 + Z13 (239fe2a), S2 candidate approved + FOS rule (817fbb2),
   INSTRUCTIONS S0 for Zaki (23341bb), Z14 Sub 2 shape + 07:00 checklist in INSTRUCTIONS (247e395).
 - S2: 45 anchors, 0/18 co-med in top 100, smoke 8/9, contract OK. 78 kept vs Sub 1.
