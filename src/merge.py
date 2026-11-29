@@ -20,9 +20,10 @@ Variants (default output is untouched by them):
        Named, hand-checked tie-breaks (ref/tiebreaks.csv) then swap a gene at the cut for the
        next one below it when the two are within max_gap on score; --no-tiebreaks skips them
        (to rebuild S2k_final and earlier).
-       Named coverage swaps (ref/coverage_swaps.csv) follow: any theme in ref/ibd_themes.csv with
-       fewer than COVERAGE_MIN genes in the top 100 gets its listed in-genes, which replace the listed
-       out-genes. No score-gap check. Swapped-in genes are confidence tier 4 and sit at the bottom of
+       Named coverage swaps (ref/coverage_swaps.csv) follow, for two themes only: fibrosis/ECM and
+       epithelial barrier, which had one gene each in the top 100 (MMP9, PTGER4). Each gets two named
+       in-genes (FAP, TGFB1; FUT2, ERRFI1) in place of two named out-genes, taking it to 3. Other
+       themes are untouched (innate_complement stays at 1, C3). No score-gap check. Swapped-in genes are confidence tier 4 and sit at the bottom of
        the top 100 in score order; --no-coverage skips them (to rebuild S2m_il1r1 and earlier).
        Fails loudly unless there are exactly 42 clinical anchors + 3 genetic controls, none of the
        excluded genes is in the top 100, smoke >= 8/9 and check_contract passes; and none of the 18 co-medication
@@ -66,8 +67,9 @@ EXPECTED_GENETIC_CONTROLS = 3
 # one reason each; each is asserted (out-gene in the top 100, in-gene outside, gap <= max_gap,
 # neither guaranteed) so a rebuild that changes the scores fails instead of swapping blindly.
 TIEBREAKS = Path("ref/tiebreaks.csv")
-# Decision 03:00 (Zaki): a theme of IBD biology with < COVERAGE_MIN genes in the top 100 gets named
-# in-genes (ref/coverage_swaps.csv) in place of named out-genes. Unlike tie-breaks there is no
+# Decision 03:00 (Zaki): two themes, fibrosis/ECM and epithelial barrier, had one gene each in the top
+# 100 (MMP9, PTGER4); each gets named in-genes (ref/coverage_swaps.csv) in place of named out-genes,
+# up to COVERAGE_MIN. Only themes listed there are swapped; innate_complement (C3 only) is untouched. Unlike tie-breaks there is no
 # score-gap check: the swap is for functional coverage, and it is asserted, never silent.
 COVERAGE_SWAPS = Path("ref/coverage_swaps.csv")
 IBD_THEMES = Path("ref/ibd_themes.csv")
@@ -171,7 +173,8 @@ def apply_tiebreaks(best: pd.DataFrame) -> pd.DataFrame:
 
 
 def apply_coverage(best: pd.DataFrame) -> pd.DataFrame:
-    """Named coverage swaps for themes under COVERAGE_MIN genes in the top 100. In-genes go to the
+    """Named coverage swaps for the themes in COVERAGE_SWAPS (fibrosis/ECM, epithelial barrier), each
+    applied only while that theme is under COVERAGE_MIN genes in the top 100. In-genes go to the
     bottom of the top 100 (score order); out-genes go to the head of ranks 101+ (score order).
     Fails loudly if an in-gene is unranked or already in, or an out-gene is not in the top 100."""
     sw = pd.read_csv(COVERAGE_SWAPS)
