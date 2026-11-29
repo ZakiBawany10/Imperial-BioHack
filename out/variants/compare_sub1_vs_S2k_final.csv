@@ -1,0 +1,128 @@
+gene,status,sub1_rank,final_rank,rank_change,sub1_anchor,final_route,cell_type,evidence_lists,reason_removed
+ITGA4,kept,1,1,0,yes,clinical anchor,macrophage,"ot300,genetic,clinical,pursued",
+JAK2,kept,3,2,1,yes,clinical anchor,macrophage,"ot300,genetic,clinical,exper,pursued",
+TYK2,kept,4,3,1,yes,clinical anchor,macrophage,"ot300,genetic,clinical,exper,pursued",
+MMP9,kept,40,4,36,yes,clinical anchor,macrophage,"ot300,genetic,clinical,exper,pursued",
+CSF2RB,kept,41,5,36,yes,clinical anchor,macrophage,"ot300,genetic,clinical,exper",
+TNFSF15,kept,35,6,29,yes,clinical anchor,fibroblast,"ot300,genetic,exper,pursued",
+JAK3,kept,48,7,41,yes,clinical anchor,macrophage,"ot300,clinical,exper,pursued",
+CD80,kept,45,8,37,yes,clinical anchor,macrophage,"clinical,exper",
+SMAD7,kept,65,9,56,yes,clinical anchor,fibroblast,"ot300,clinical,exper,pursued",
+IL12B,kept,62,10,52,yes,clinical anchor,tie,"ot300,genetic,clinical,exper,pursued",
+ICAM1,kept,47,11,36,yes,clinical anchor,fibroblast,"ot300,clinical,exper,pursued",
+TNF,kept,50,12,38,yes,clinical anchor,macrophage,"ot300,clinical,exper,pursued",
+ITGB1,kept,58,13,45,yes,clinical anchor,fibroblast,"ot300,clinical",
+CSF2RA,kept,53,14,39,yes,clinical anchor,macrophage,"ot300,clinical,pursued",
+IMPDH1,kept,49,15,34,yes,clinical anchor,macrophage,"ot300,clinical",
+NR3C1,kept,59,16,43,yes,clinical anchor,fibroblast,"ot300,clinical,exper,pursued",
+FKBP1A,kept,44,17,27,yes,clinical anchor,fibroblast,"ot300,clinical",
+JAK1,kept,52,18,34,yes,clinical anchor,macrophage,"ot300,clinical,pursued",
+ITGB7,kept,63,19,44,yes,clinical anchor,macrophage,"ot300,clinical,exper,pursued",
+IL13,kept,68,20,48,yes,clinical anchor,tie,"exper,pursued",
+CD86,kept,46,21,25,yes,clinical anchor,macrophage,"clinical,exper",
+PTGS2,kept,54,22,32,yes,clinical anchor,macrophage,"ot300,clinical,exper,pursued",
+ELANE,kept,56,23,33,yes,clinical anchor,fibroblast,clinical,
+PTGS1,kept,57,24,33,yes,clinical anchor,macrophage,"ot300,clinical",
+TLR9,kept,67,25,42,yes,clinical anchor,tie,"clinical,exper,pursued",
+ALOX5,kept,60,26,34,yes,clinical anchor,macrophage,"ot300,clinical",
+IMPDH2,kept,64,27,37,yes,clinical anchor,fibroblast,"ot300,clinical,pursued",
+PPARG,kept,69,28,41,yes,clinical anchor,fibroblast,"ot300,clinical,exper,pursued",
+DHFR,kept,66,29,37,yes,clinical anchor,macrophage,"ot300,clinical,pursued",
+IL1RAP,kept,77,30,47,yes,clinical anchor,macrophage,,
+IL2RA,kept,2,31,-29,,earned on score,macrophage,"ot300,genetic,exper,pursued",
+OSMR,kept,7,32,-25,,earned on score,fibroblast,"ot300,genetic,exper",
+CCL2,NEW,,33,,,earned on score,fibroblast,"ot300,genetic,exper",
+PTGER4,kept,23,34,-11,,earned on score,fibroblast,"ot300,genetic,pursued",
+PTPRC,kept,6,35,-29,,earned on score,macrophage,"ot300,genetic,exper",
+PRKCB,kept,5,36,-31,,earned on score,macrophage,"ot300,genetic",
+BCL2L11,kept,11,37,-26,,earned on score,macrophage,"ot300,genetic",
+CYLD,kept,13,38,-25,,earned on score,macrophage,"ot300,genetic,exper",
+MAP3K8,kept,18,39,-21,,earned on score,macrophage,"ot300,genetic,exper,pursued",
+CD40,kept,15,40,-25,,earned on score,macrophage,"ot300,genetic,exper,pursued",
+PTPN22,NEW,,41,,,earned on score,macrophage,"ot300,genetic,exper",
+TSPAN14,kept,32,42,-10,,earned on score,macrophage,"ot300,genetic",
+PTPN2,kept,31,43,-12,,earned on score,macrophage,"ot300,genetic,exper",
+CD226,kept,12,44,-32,,earned on score,macrophage,"ot300,genetic",
+FCGR2A,kept,30,45,-15,,earned on score,macrophage,"ot300,genetic,exper",
+SLC39A11,kept,33,46,-13,,earned on score,macrophage,"ot300,genetic",
+NOD2,NEW,,47,,,earned on score,macrophage,"ot300,genetic,exper",
+GPR65,kept,36,48,-12,,earned on score,macrophage,"ot300,genetic,exper",
+SHC1,NEW,,49,,,earned on score,fibroblast,"ot300,genetic",
+SMURF1,kept,20,50,-30,,earned on score,fibroblast,"ot300,genetic",
+IL7R,NEW,,51,,,genetic control,fibroblast,"ot300,genetic,exper,pursued",
+GPR35,NEW,,52,,,genetic control,macrophage,"ot300,genetic,exper",
+RIPK2,NEW,,53,,,genetic control,fibroblast,"ot300,genetic,exper",
+S1PR1,kept,72,54,18,yes,clinical anchor,tie,"ot300,clinical,pursued",
+S1PR4,kept,73,55,18,yes,clinical anchor,tie,"ot300,clinical,pursued",
+S1PR5,kept,74,56,18,yes,clinical anchor,tie,"ot300,clinical,pursued",
+PPAT,kept,71,57,14,yes,clinical anchor,tie,"ot300,clinical",
+IL12A,kept,82,58,24,yes,clinical anchor,tie,"ot300,clinical",
+IL23A,kept,99,59,40,yes,clinical anchor,tie,"ot300,clinical,exper,pursued",
+IL36R,kept,80,60,20,yes,clinical anchor,tie,,
+CCR9,kept,85,61,24,yes,clinical anchor,tie,"exper,pursued",
+CD3E,kept,86,62,24,yes,clinical anchor,tie,clinical,
+GUCY2C,kept,90,63,27,yes,clinical anchor,tie,exper,
+VDR,kept,97,64,33,yes,clinical anchor,tie,"ot300,clinical,exper",
+MADCAM1,kept,91,65,26,yes,clinical anchor,tie,"ot300,clinical,pursued",
+CCL11,kept,24,66,-42,,earned on score,fibroblast,"exper,pursued",
+IL6ST,kept,37,67,-30,,earned on score,fibroblast,"exper,pursued",
+ITGAV,kept,8,68,-60,,earned on score,fibroblast,genetic,
+PLAU,kept,19,69,-50,,earned on score,fibroblast,"ot300,genetic,exper",
+ITGAL,NEW,,70,,,earned on score,macrophage,"ot300,genetic,pursued",
+NOTCH2,kept,21,71,-50,,earned on score,macrophage,ot300,
+KSR1,kept,10,72,-62,,earned on score,macrophage,"ot300,genetic",
+CCR2,NEW,,73,,,earned on score,macrophage,exper,
+TNFRSF1A,kept,34,74,-40,,earned on score,fibroblast,"ot300,genetic,exper",
+CD244,kept,14,75,-61,,earned on score,macrophage,,
+ERAP1,NEW,,76,,,earned on score,macrophage,"ot300,genetic,exper",
+IL6R,kept,28,77,-49,,earned on score,macrophage,"ot300,genetic",
+HDAC7,NEW,,78,,,earned on score,fibroblast,"ot300,genetic",
+FADS1,kept,25,79,-54,,earned on score,macrophage,,
+TLR4,NEW,,80,,,earned on score,macrophage,"ot300,genetic,exper",
+FCGR2B,kept,9,81,-72,,earned on score,macrophage,"ot300,genetic",
+ERAP2,NEW,,82,,,earned on score,macrophage,"genetic,exper",
+PRKAA1,NEW,,83,,,earned on score,macrophage,exper,
+PDE8A,NEW,,84,,,earned on score,fibroblast,,
+VCAM1,NEW,,85,,,earned on score,fibroblast,exper,
+LTBR,NEW,,86,,,earned on score,fibroblast,exper,
+APOE,NEW,,87,,,earned on score,fibroblast,"ot300,genetic",
+C3,NEW,,88,,,earned on score,fibroblast,,
+IL21R,kept,16,89,-73,,earned on score,macrophage,exper,
+RELT,kept,17,90,-73,,earned on score,macrophage,,
+CCL8,NEW,,91,,,earned on score,fibroblast,,
+PDE4A,kept,29,92,-63,,earned on score,macrophage,"ot300,clinical,exper,pursued",
+GART,NEW,,93,,,earned on score,fibroblast,,
+NEGR1,NEW,,94,,,earned on score,fibroblast,genetic,
+LILRB3,NEW,,95,,,earned on score,macrophage,"ot300,genetic,exper",
+TRAF3IP2,NEW,,96,,,earned on score,fibroblast,"ot300,genetic",
+SIRAL2,NEW,,97,,,earned on score,fibroblast,,
+PPIF,kept,39,98,-59,,earned on score,macrophage,,
+B3GNT2,NEW,,99,,,earned on score,fibroblast,"ot300,genetic",
+CDH13,NEW,,100,,,earned on score,fibroblast,,
+PRDM1,REMOVED,22,,,,,,"ot300,genetic,exper",dropped by drugability v2 / new scores
+UBE2L3,REMOVED,26,,,,,,genetic,dropped by drugability v2 / new scores
+DCBLD1,REMOVED,27,,,,,,genetic,dropped by drugability v2 / new scores
+USP25,REMOVED,38,,,,,,"genetic,exper",dropped by drugability v2 / new scores
+RPS6KA2,REMOVED,42,,,,,,,dropped by drugability v2 / new scores
+TET2,REMOVED,43,,,,,,"ot300,genetic,exper",dropped by drugability v2 / new scores
+RBX1,REMOVED,51,,,yes,,,"ot300,clinical",co-medication anchor (18 cut)
+HMGCR,REMOVED,55,,,yes,,,,co-medication anchor (18 cut)
+GHR,REMOVED,61,,,yes,,,,co-medication anchor (18 cut)
+MC2R,REMOVED,70,,,yes,,,"ot300,clinical",co-medication anchor (18 cut)
+CUL4A,REMOVED,75,,,yes,,,"ot300,clinical",co-medication anchor (18 cut)
+NCBP1,REMOVED,76,,,yes,,,"ot300,clinical",co-medication anchor (18 cut)
+PPARA,REMOVED,78,,,yes,,,exper,co-medication anchor (18 cut)
+DDB1,REMOVED,79,,,yes,,,"ot300,clinical",co-medication anchor (18 cut)
+NCBP2,REMOVED,81,,,yes,,,"ot300,clinical",co-medication anchor (18 cut)
+ATP4A,REMOVED,83,,,yes,,,exper,co-medication anchor (18 cut)
+ATP4B,REMOVED,84,,,yes,,,exper,co-medication anchor (18 cut)
+CNR1,REMOVED,87,,,yes,,,,anchor: flagged + on no evidence list
+GIPR,REMOVED,88,,,yes,,,clinical,co-medication anchor (18 cut)
+GLP1R,REMOVED,89,,,yes,,,"ot300,clinical,exper",co-medication anchor (18 cut)
+MS4A1,REMOVED,92,,,yes,,,,anchor: flagged + on no evidence list
+NTSR1,REMOVED,93,,,yes,,,,anchor: flagged + on no evidence list
+SLC5A2,REMOVED,94,,,yes,,,exper,co-medication anchor (18 cut)
+SLC6A2,REMOVED,95,,,yes,,,,co-medication anchor (18 cut)
+SLC6A3,REMOVED,96,,,yes,,,,co-medication anchor (18 cut)
+XDH,REMOVED,98,,,yes,,,exper,co-medication anchor (18 cut)
+CRBN,REMOVED,100,,,yes,,,"ot300,clinical",co-medication anchor (18 cut)
