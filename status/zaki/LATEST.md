@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 00:10
+Updated: 00:24
 
 ## FINN
 - `scores_perturbation.csv` `run` column says ko_2500 on all 5,204 rows, incl. the 204 new sub2 rows. Cosmetic; fix if you rebuild.
@@ -34,7 +34,9 @@ Updated: 00:10
   .554 -> .353. Not close: T1 stays first. tier_eval.py now sweeps 3 tier orders and prints ot300/pursued/exper AP.
 - scores_direction.csv: not weighted, merge.py does not read it. 4 confident calls in the top 100 (CD80, CCL2,
   FCGR2B activate; PRKAA1 block). Written up as a negative result in docs/rationale_sub2_notes.md.
-- Waiting on: Finn's circuit rebuild (OSM filter fix) -> one more rebuild + tier_eval.
+- S2h_circuit_mono (Finn 14bb5f6, monocyte senders): same 100 as S2f, order only; OSMR 33->32, IL6ST 82->67,
+  CD80 19->8 (circuit only). pursued AP .554 -> .544, mean .424 -> .420. Checks + contract OK.
+- Z16 rationale: full draft `out/rationale_sub2_draft.md` (795 words, NOT committed, Zaki reviewing).
 
 ## Questions for Zaki
 1. T3 above T2: pursued AP 0.554 vs 0.544, mean AP lower. Kept spec order.

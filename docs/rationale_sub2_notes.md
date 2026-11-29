@@ -1,12 +1,32 @@
 # Sub 2 rationale notes (for Z16, owner A)
 
 Facts to use in the Sub 2 rationale, each with its source. Numbers are from the current build
-(`S2f_ko427`: fresh 427-gene knockout, circuit 0.15) and must be refreshed after the last rebuild.
+(`S2h_circuit_mono`: fresh knockout, monocyte-sender circuit at 0.15; same 100 genes as S2f_ko427).
+Draft rationale: `out/rationale_sub2_draft.md` (not final).
+
+## Decisions (Zaki, 01:00)
+- Autophagy / bacterial sensing is 1 -> 3 on the **12-gene list** (supersedes the "0 of 10" in INSTRUCTIONS).
+- TET2's loss (Sub 1 rank 43; ot100, genetic, exper; now ~115) is accepted and noted.
+- Direction channel = negative result, **three of four calls contradict pharmacology** (CD80, CCL2, PRKAA1).
+- Item 7 = a wash, not a loss.
+- Verified citations only: West 2017 (over 200 patients across two phase 3 cohorts); vixarelimab =
+  anti-OSMRbeta, blocks OSM and IL-31, phase 2 in **ulcerative colitis**, not Crohn's.
+  Not used unless verified: Immunai/AstraZeneca bioRxiv 2026 (IL6ST knockout by cell type), olamkicept
+  (Zhang et al. JAMA 2023).
+- Correction vs Sub 1: "Crohn's genetics 0.95" for OSMR was our rank-normalised channel score; the
+  Open Targets CD score is 0.60. OSMR's knockout z is 0.87 (score 0.78 is a rank), i.e. weak.
 
 ## Rules for the write-up (Zaki)
 - **If the circuit 10% expression filter is changed** (Finn is testing two fixes for OSM->OSMR: OSM is in
   1.6% of macrophages, so the pair fails the filter), the write-up states that we changed the filter,
   why, and how many pairs the change affected. Not only that the worked example appeared.
+  **Applied (Finn option a, 14bb5f6):** monocytes added as senders only; OSM in 16.4% of inflamed monocytes
+  vs 3.3% of macrophages; +26 qualifying pairs (82 -> 108), 24 not OSM; 77% of added pairs inflammatory vs
+  33% existing and 20% for a loosened-threshold control. Option (b) inflamed-only pct rejected (31%,
+  16 of 26 pairs identical to the control). OSM -> OSMR+IL6ST is pair #1 of 108 (raw 24.9 vs 8.1 next).
+- S2h vs S2f_ko427: same 100 genes; order only. OSMR 33 -> 32, IL6ST 82 -> 67, CD80 19 -> 8 (circuit
+  CD274 -> CD80 0.80 only; its knockout is tested-neutral, z -0.23), TLR8 373 -> 118 (out), LIFR -> 622.
+  CD80 is also a "contradicting" direction call: the biggest riser is the least trustworthy call.
 
 ## Avoiding certain genes
 - 18 trial co-medications inherited an IBD phase-4 record in Open Targets (PPIs, SGLT2, incretin
@@ -70,7 +90,8 @@ Facts to use in the Sub 2 rationale, each with its source. Numbers are from the 
 - Better on 6 of 7 proxies on hits: ot100 35 -> 36, ot200 51 -> 54, ot300 65 -> 67, genetic 34 -> 43,
   exper 46 -> 48, pursued 33 -> 34. The only fall is clinical 46 -> 37: the 49-gene list that contains
   the co-medication contamination we removed on purpose.
-- Mean AP@100 0.326 -> 0.424; pursued AP up 73% (0.320 -> 0.554).
+- Mean AP@100 0.326 -> 0.424; pursued AP up 73% (0.320 -> 0.554). **On S2h: 0.326 -> 0.420, pursued
+  0.320 -> 0.544 (+70%)**; hits unchanged from S2f. Ordering alone (S2h score order -> tiers): pursued 0.342 -> 0.544.
 
 ## Circuit channel
 - CellPhoneDB v5, 2,508 pairs, 82 pair-directions qualify; 106 genes non-zero. At 0.15 it brings in

@@ -13,3 +13,4 @@
 23:41 | circuit 0.15 vs 0.10 test, merge.py --name/--perturbation/--circuit/--w-circuit, tier_eval path arg | Zaki picks circuit weight; fresh KO + rescale | none
 23:59 | fresh KO build S2f_ko427; item 7 tested + reverted; circuit 0.15 re-confirmed; rationale notes | Finn circuit rebuild | none
 00:10 | tier 2-first test (T1 stays), direction negative result, theme + Sub 1 comparison in rationale notes | Finn circuit rebuild | theme list mismatch (0/10 vs 1)
+00:24 | S2h_circuit_mono rebuild (order only); rationale draft v1 (795 w, uncommitted); notes updated | Zaki review of draft | length vs half page
