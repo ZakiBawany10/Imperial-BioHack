@@ -20,6 +20,10 @@ Variants (default output is untouched by them):
        Named, hand-checked tie-breaks (ref/tiebreaks.csv) then swap a gene at the cut for the
        next one below it when the two are within max_gap on score; --no-tiebreaks skips them
        (to rebuild S2k_final and earlier).
+       Named coverage swaps (ref/coverage_swaps.csv) follow: any theme in ref/ibd_themes.csv with
+       fewer than COVERAGE_MIN genes in the top 100 gets its listed in-genes, which replace the listed
+       out-genes. No score-gap check. Swapped-in genes are confidence tier 4 and sit at the bottom of
+       the top 100 in score order; --no-coverage skips them (to rebuild S2m_il1r1 and earlier).
        Fails loudly unless there are exactly 42 clinical anchors + 3 genetic controls, none of the
        excluded genes is in the top 100, smoke >= 8/9 and check_contract passes; and none of the 18 co-medication
        artefacts is in the top 100. The top 100 is then re-ordered by confidence tier (Z13);
@@ -62,6 +66,12 @@ EXPECTED_GENETIC_CONTROLS = 3
 # one reason each; each is asserted (out-gene in the top 100, in-gene outside, gap <= max_gap,
 # neither guaranteed) so a rebuild that changes the scores fails instead of swapping blindly.
 TIEBREAKS = Path("ref/tiebreaks.csv")
+# Decision 03:00 (Zaki): a theme of IBD biology with < COVERAGE_MIN genes in the top 100 gets named
+# in-genes (ref/coverage_swaps.csv) in place of named out-genes. Unlike tie-breaks there is no
+# score-gap check: the swap is for functional coverage, and it is asserted, never silent.
+COVERAGE_SWAPS = Path("ref/coverage_swaps.csv")
+IBD_THEMES = Path("ref/ibd_themes.csv")
+COVERAGE_MIN = 3
 GENETIC_CONTROLS_TIER = 2   # by the rules IL7R / RIPK2 land at 99-100; tier 2 scored better (pursued + exper AP)
 SMOKE = ["TNF", "TNFSF15", "ITGA4", "IL23A", "IL12B", "JAK1", "IL6ST", "OSMR", "IL11"]
 SMOKE_MIN = 8
@@ -160,9 +170,64 @@ def apply_tiebreaks(best: pd.DataFrame) -> pd.DataFrame:
     return best
 
 
+def apply_coverage(best: pd.DataFrame) -> pd.DataFrame:
+    """Named coverage swaps for themes under COVERAGE_MIN genes in the top 100. In-genes go to the
+    bottom of the top 100 (score order); out-genes go to the head of ranks 101+ (score order).
+    Fails loudly if an in-gene is unranked or already in, or an out-gene is not in the top 100."""
+    sw = pd.read_csv(COVERAGE_SWAPS)
+    themes = pd.read_csv(IBD_THEMES)
+    best = best.copy()
+    best["coverage"] = ""
+    top = set(best.head(TOP_N).symbol)
+    count = {t: len(set(g.symbol) & top) for t, g in themes.groupby("theme")}
+    theme_genes = set(themes.symbol)
+    pos = {g: i for i, g in enumerate(best.symbol)}
+    problems = []
+    if best.symbol.duplicated().any():
+        problems.append("symbols are not unique in the ranking")
+    for r in sw.itertuples():
+        if r.theme not in count:
+            problems.append(f"{r.in_symbol}/{r.out_symbol}: theme {r.theme} not in {IBD_THEMES}")
+        if r.in_symbol not in pos:
+            problems.append(f"in-gene {r.in_symbol} is not in the ranking")
+        elif pos[r.in_symbol] < TOP_N:
+            problems.append(f"in-gene {r.in_symbol} is already in the top {TOP_N} (rank {pos[r.in_symbol] + 1})")
+        if r.out_symbol not in pos or pos[r.out_symbol] >= TOP_N:
+            problems.append(f"out-gene {r.out_symbol} is not in the top {TOP_N}")
+        else:
+            go = best.iloc[pos[r.out_symbol]]
+            if go.guaranteed or (go.get("tiebreak", "") == "in"):
+                problems.append(f"out-gene {r.out_symbol} is guaranteed or a tie-break gene")
+        if r.out_symbol in theme_genes:
+            problems.append(f"out-gene {r.out_symbol} is itself in {IBD_THEMES}")
+    if sw.in_symbol.duplicated().any() or sw.out_symbol.duplicated().any():
+        problems.append("an in- or out-gene is listed twice")
+    if problems:
+        raise SystemExit("COVERAGE SWAP FAILED:\n  " + "\n  ".join(problems))
+    todo = sw[sw.theme.map(count) < COVERAGE_MIN]
+    for t in sorted(set(sw.theme) - set(todo.theme)):
+        print(f"coverage: {t} has {count[t]} genes in the top {TOP_N} (>= {COVERAGE_MIN}), no swap")
+    if todo.empty:
+        return best
+    ins, outs = set(todo.in_symbol), set(todo.out_symbol)
+    head, tail = best.head(TOP_N), best.iloc[TOP_N:]
+    in_rows = tail[tail.symbol.isin(ins)].sort_values("final_score", ascending=False, kind="stable")
+    out_rows = head[head.symbol.isin(outs)].sort_values("final_score", ascending=False, kind="stable")
+    best = pd.concat([head[~head.symbol.isin(outs)], in_rows, out_rows,
+                      tail[~tail.symbol.isin(ins)]]).reset_index(drop=True)
+    best.loc[best.symbol.isin(ins), "coverage"] = "in"
+    best.loc[best.symbol.isin(outs), "coverage"] = "out"
+    for r in todo.itertuples():
+        gi, go = best[best.symbol == r.in_symbol].iloc[0], best[best.symbol == r.out_symbol].iloc[0]
+        print(f"coverage: {r.theme} ({count[r.theme]} genes): {r.in_symbol} ({gi.final_score:.4f}) in, "
+              f"{r.out_symbol} ({go.final_score:.4f}) out")
+    assert len(set(best.head(TOP_N).symbol)) == TOP_N
+    return best
+
+
 def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
                   anchors: bool = False, drug: bool = False, ko_missing: str = "zero",
-                  tiebreaks: bool = False) -> pd.DataFrame:
+                  tiebreaks: bool = False, coverage: bool = False) -> pd.DataFrame:
     """One row per surviving gene, best first, with the winning cell type.
 
     drug=True (Sub 2): drug_multiplier x direction_factor replaces tract_multiplier, and
@@ -259,6 +324,8 @@ def build_ranking(weights: dict[str, float], neutral_missing: bool = False,
               f"genetic controls forced into the top {TOP_N}")
     if tiebreaks:
         best = apply_tiebreaks(best)
+    if coverage:
+        best = apply_coverage(best)
     best.insert(0, "rank", np.arange(1, len(best) + 1))
     return best
 
@@ -276,7 +343,11 @@ def order_by_tier(best: pd.DataFrame, controls_tier: int | None = None) -> pd.Da
     if controls_tier is not None and "genetic_control" in top:
         top.loc[top.genetic_control == 1, "confidence_tier"] = controls_tier
     rest["confidence_tier"] = 0
-    top = top.sort_values(["confidence_tier", "final_score", "symbol"], ascending=[True, False, True])
+    swapped_in = top.get("coverage", pd.Series("", index=top.index)).eq("in")
+    top.loc[swapped_in, "confidence_tier"] = 4   # coverage swaps: tier 4, below every other gene
+    top["_cov"] = swapped_in.astype(int)
+    top = top.sort_values(["_cov", "confidence_tier", "final_score", "symbol"],
+                          ascending=[True, True, False, True]).drop(columns="_cov")
     out = pd.concat([top, rest]).reset_index(drop=True)
     out["score_rank"] = out["rank"]
     out["rank"] = np.arange(1, len(out) + 1)
@@ -348,6 +419,8 @@ def main() -> None:
                          "specificity and disease equally, so Open Targets stays at 0.50")
     ap.add_argument("--no-tiebreaks", action="store_true",
                     help=f"S2 only: skip the named tie-breaks in {TIEBREAKS} (S2k_final and earlier)")
+    ap.add_argument("--no-coverage", action="store_true",
+                    help=f"S2 only: skip the named coverage swaps in {COVERAGE_SWAPS} (S2m_il1r1 and earlier)")
     args = ap.parse_args()
     s2 = args.variant == "S2"
     if not s2 and (args.name or args.perturbation or args.circuit or args.w_circuit is not None):
@@ -373,7 +446,8 @@ def main() -> None:
     best = build_ranking(weights, neutral_missing=args.variant == "C",
                          anchors=args.variant in ("B", "S2"), drug=s2,
                          ko_missing=args.ko_missing if s2 else "zero",
-                         tiebreaks=s2 and not args.no_tiebreaks)
+                         tiebreaks=s2 and not args.no_tiebreaks,
+                         coverage=s2 and not args.no_coverage)
     if s2:
         check_s2(best)
         if args.order == "tier":

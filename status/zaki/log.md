@@ -18,3 +18,4 @@
 01:27 | S2k_final committed + BUILDS.csv; S2l_floor test; symbol check; rationale v2 ~420 w | Zaki review of v2 | 9 vs 10 nominated; PURSUED IL1RL2 key
 01:32 | rationale v3 committed (pursued AP .57 corrected key, 22 circuit genes, cell-count sentence cut); S2l rejected | Zaki data check of v3 | none
 02:20 | S2m_il1r1: IL1R1/CDH13 tie-break in merge.py (ref/tiebreaks.csv), BUILDS row, rationale v4 (485 w) | Zaki 10:30 checklist | none
+09:50 | S2n_cov4 coverage swaps (fibrosis_ecm, epithelial_barrier 1->3) | decide S2m vs S2n_cov4 for Sub 2 | innate_complement still 1 gene

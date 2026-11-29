@@ -1,5 +1,5 @@
 # Zaki (A, lead / data)
-Updated: 02:20
+Updated: 09:50
 
 ## FINN
 - **S2k_final is on origin/main (7e82f28, pushed):** `out/variants/submission_S2k_final.csv` (+ `_annotated.csv`),
@@ -14,6 +14,12 @@ Updated: 02:20
   fibroblast / macrophage). Knockout credit is zeroed for 14 dissociation-stress genes (FOS etc.).
 
 ## Done since last update
+- **S2n_cov4 built (named coverage swaps), NOT yet adopted.** `ref/coverage_swaps.csv` + `apply_coverage` in merge.py
+  (after tie-breaks, before tiering; `--no-coverage` reproduces S2m_il1r1 byte-for-byte). Themes under 3 genes get the
+  named in-genes: fibrosis_ecm 1->3 (FAP for SIRAL2, TGFB1 for PDE8A), epithelial_barrier 1->3 (FUT2 for NEGR1,
+  ERRFI1 for PPIF); in-genes tier 4 at ranks 97-100; no theme loses a gene. Out-genes: NEGR1 on 1 list (genetic),
+  the others on none. Checks/contract OK, smoke 8/9. Proxies vs S2m: mean hits 48.0 -> 49.71, mean AP .4402 -> .4499
+  (ot100/200/300 +2, genetic +3, exper +3, clinical and pursued unchanged). innate_complement is still at 1 gene (no swap listed).
 - **S2m_il1r1 is the submission candidate** (replaces S2k_final): named tie-break in merge.py + `ref/tiebreaks.csv`,
   IL1R1 (0.4236) in, CDH13 (0.4252) out at 100; all else identical; all hard checks OK; `--no-tiebreaks` reproduces
   S2k_final byte-for-byte. ot200/ot300/genetic +1 hit each. out/submission.csv still Sub 1 until 10:30 (Z17).

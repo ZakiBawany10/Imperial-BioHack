@@ -1,0 +1,5 @@
+in_symbol,out_symbol,theme,reason
+FAP,SIRAL2,fibrosis_ecm,"fibroblast activation; 0.4% healthy vs 4.6% inflamed fibroblasts, under the 10% filter"
+TGFB1,PDE8A,fibrosis_ecm,"fibrosis master cytokine"
+FUT2,NEGR1,epithelial_barrier,"Crohn's GWAS; mucosal glycosylation"
+ERRFI1,PPIF,epithelial_barrier,"IBD GWAS; epithelial EGFR regulator"
