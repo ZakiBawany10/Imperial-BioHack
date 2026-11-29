@@ -1,6 +1,16 @@
 # Finn (Packet C: models + circuit): status
 
-Updated: 01:50 Sun
+Updated: 11:20 Sun
+
+## Video (11:20)
+- `video/BioHack_video_deck.pptx`: 13-slide deck for the 3-minute video, each slide tagged with the marking
+  criterion it answers. No code or results changed.
+- `video/BioHack_video_script.md`: voiceover script, ~430 words / ~2:55, timed per slide. Zaki reads 1–3, 7–9,
+  12–13; Finn reads 4–6, 10–11 (suggested).
+- Questions for Zaki: (1) Is Sub 2's leaderboard score back? If so, add one line to slide 12 and the script.
+  (2) OK with the new `video/` folder (outside everyone's areas)?
+
+(Earlier status below, from 01:50.)
 
 ## >>> ZAKI: `scores/scores_circuit.csv` REBUILT (01:00, check_contract OK). Re-merge now. <<<
 Monocytes added as senders (option a). 135 rows = 115 genes (macrophage 73, fibroblast 62). Columns and cell types
