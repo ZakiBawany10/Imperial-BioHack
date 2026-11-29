@@ -1,6 +1,6 @@
 # Finn (Packet C: models + circuit): status
 
-Updated: 01:35 Sun
+Updated: 01:50 Sun
 
 ## >>> ZAKI: `scores/scores_circuit.csv` REBUILT (01:00, check_contract OK). Re-merge now. <<<
 Monocytes added as senders (option a). 135 rows = 115 genes (macrophage 73, fibroblast 62). Columns and cell types
@@ -26,6 +26,36 @@ The 23:42 version described below is superseded.
   (partner OSM). OSM itself has no row, because monocyte genes are not targets.
 - Other monocyte pairs worth naming: RNASET2 -> TLR8 (TLR8 #16), CD274 (PD-L1) -> CD80 (CD80 #28), CD44 -> TYROBP.
 - Unchanged known axes: ITGAL #10, CCL2 #11 / CCR2 #12, VCAM1 #23, ITGA4 #26, TNFRSF1A #54.
+
+## Genetics swap proposal: domain check (01:50; opinion only, merge.py untouched)
+Proposal: add 5 druggable strong-genetics genes (IL23R, IL10, GPR35, SMAD3, NFKBIA) in place of tier-4 genes, with
+the reasoning that "our atlas covers 2 of 12 cell types and cannot see T-cell targets". Checked against
+`scores_expression.csv` and a local S2 rebuild:
+- **The reasoning is true for only 3 of the 11 genes.** IL23R (1% of fibroblasts and macrophages), IL10 (0-4%) and
+  FUT2 (4%) really are not expressed in our two cell types. The others are, and they rank low for other reasons:
+  NFKBIA 45% of fibroblasts, SMAD3 34%, JAZF1 51%, LACC1 41%, FOSL2 26%, BACH2 22%, GPR35 14% of macrophages.
+  So "we can't observe them" would be **false** for SMAD3, NFKBIA and GPR35; the atlas sees them and finds little change.
+- **NFKBIA and SMAD3 are weak drug targets.** NFKBIA is IkB-alpha, the NF-kB *inhibitor*: you would want more of it,
+  and no drug does that (our model also labels it activate, concordant). SMAD3 is a transcription factor with only
+  tool compounds. These two fail the "is this a target?" question the proposal itself raises.
+- **Better-supported druggable alternatives already near the cut:**
+  - **RIPK2 (#156):** a kinase with inhibitors in development, sits downstream of NOD2, would take autophagy/sensing
+    from 3 to 4, and is expressed in 13-23% of cells with a rise.
+  - **IL7R (#117):** anti-IL-7R antibody in a UC phase 2 (clinical phase 2 already in our data), and one of the
+    strongest atlas rises in the set (log2FC +2.3 in fibroblasts, +2.9 in macrophages).
+  - GPR35 is a fair pick on drug grounds (a druggable GPCR, with GPR35+ colonic macrophages described), but it is
+    pure genetics: the atlas sees it with no change.
+- **Suggested set: IL23R, IL10 (agonist direction: recombinant IL-10 failed in CD, so say so), RIPK2, IL7R, GPR35.**
+  Only IL23R and IL10 are honestly "invisible to the atlas"; word the rationale rule as "strongest genetics AND a
+  drug programme", not "not observable".
+- **Which slots to free (my recommendation): the artefact anchors, not the tier-4 atlas picks.**
+  - Free: PTGS1 / PTGS2 (blocking them is harmful), GUCY2C, NTSR1, CNR1, ELANE (see the domain check below).
+  - This keeps the atlas-driven novel genes, which answers the "too much Open Targets" criticism.
+  - It also removes genes a judge could call wrong.
+  - Risk: like the 18 co-medications, these have phase >= 3 records, so if the hidden list is a mechanical Open
+    Targets clinical query they were hits. The team has already accepted that risk for the 18.
+  - If the team would rather not touch anchors, the proposal's version (bottom of tier 4) is the fallback.
+- **Not measured:** as the proposal says, scoring this against ot300 is circular, so I have not quoted a hit delta.
 
 ## Theme coverage check (01:30): reproducible now
 - **Theme lists:** `ref/ibd_themes.csv`, 8 themes, 137 genes, a basis given for every gene. They cover the seven
